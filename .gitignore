@@ -1,5 +1,6 @@
-# Build output and the signed APK
+# Build output and the signed APK (release APKs go to GitHub Releases, not into git)
 build/
+release/
 *.apk
 *.idsig
 

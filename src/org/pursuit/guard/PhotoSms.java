@@ -36,9 +36,15 @@ final class PhotoSms {
     static final String[] LEVEL_NAMES = {"Small (~9 SMS parts)", "Medium (~20 SMS parts)", "Large (~32 SMS parts)"};
 
     static int level(Context c) {
+        // Without the optional PC setup Android allows ~30 SMS parts per 30 min (more triggers a prompt on the
+        // thief's screen), so stay at Small (~9 parts).
+        if (!LostMode.canWriteSecure(c)) return 0;
         int l = Prefs.get(c).getInt("photo_sms_level", 1);
         return Math.max(0, Math.min(BUDGETS.length - 1, l));
     }
+
+    /** Without the PC setup: one photo SMS per 20 minutes, to one recipient (stays under Android's SMS limit). */
+    static boolean limited(Context c) { return !LostMode.canWriteSecure(c); }
 
     static int maxPerLost(Context c) {
         int l = level(c);
@@ -56,6 +62,14 @@ final class PhotoSms {
         if (sent >= maxPerLost(c)) {
             Prefs.log(c, "Photo SMS limit (" + maxPerLost(c) + ") reached - photos still go to Telegram");
             return;
+        }
+        if (limited(c)) {
+            long last = Prefs.get(c).getLong("photo_sms_last", 0);
+            if (System.currentTimeMillis() - last < 20 * 60_000L) {
+                Prefs.log(c, "Photo SMS skipped (max 1 per 20 min without PC setup) - photo still goes to Telegram");
+                return;
+            }
+            Prefs.get(c).edit().putLong("photo_sms_last", System.currentTimeMillis()).apply();
         }
         String data;
         try {
@@ -88,6 +102,7 @@ final class PhotoSms {
         if (!by.isEmpty()) out.add(by);
         List<String> t = Prefs.trusted(c);
         if (!t.isEmpty() && (by.isEmpty() || !Prefs.sameNumber(by, t.get(0)))) out.add(t.get(0));
+        if (limited(c) && out.size() > 1) return out.subList(0, 1);
         return out;
     }
 

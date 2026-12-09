@@ -1,6 +1,8 @@
 # Builds Pursuit Guard without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
 # Needs: JDK (java/javac/keytool on PATH) and an Android SDK with one "platforms;android-XX" and one "build-tools;XX".
-param([string]$Sdk = "$PSScriptRoot\..\android-sdk", [int]$VersionCode = 2, [string]$VersionName = "2.0")
+# -Public: build for public download - no private location token baked in (the offline tower map is still included),
+#          and a copy named release\PursuitGuard-v<version>.apk for GitHub Releases.
+param([string]$Sdk = "$PSScriptRoot\..\android-sdk", [int]$VersionCode = 2, [string]$VersionName = "2.0", [switch]$Public)
 
 # 'Continue': tools print harmless notes on stderr, which Windows PowerShell would otherwise treat as fatal.
 # Real failures are caught by exit code in Check.
@@ -31,7 +33,7 @@ $assetArgs = @(); if (Test-Path "$root\assets") { $assetArgs = @('-A', "$root\as
     --min-sdk-version 31 --target-sdk-version 36 --version-code $VersionCode --version-name $VersionName "$out\res.zip"; Check 'aapt2 link'
 
 # 1b. location-lookup token (from celldata\token.txt, never stored in the source code)
-$tokFile = "$root\celldata\token.txt"; $tok = if (Test-Path $tokFile) { (Get-Content $tokFile -Raw).Trim() } else { "" }
+$tokFile = "$root\celldata\token.txt"; $tok = if ((Test-Path $tokFile) -and -not $Public) { (Get-Content $tokFile -Raw).Trim() } else { "" }
 New-Item -ItemType Directory -Force "$out\gen\org\pursuit\guard" | Out-Null
 Set-Content -Encoding ascii -Path "$out\gen\org\pursuit\guard\Secrets.java" -Value @"
 package org.pursuit.guard;
@@ -66,3 +68,8 @@ if (-not (Test-Path $ks)) {
     --out "$root\PursuitGuard.apk" "$out\aligned.apk"; Check 'apksigner'
 
 Write-Host "`nBuilt: $root\PursuitGuard.apk" -ForegroundColor Green
+if ($Public) {
+    New-Item -ItemType Directory -Force "$root\release" | Out-Null
+    Copy-Item "$root\PursuitGuard.apk" "$root\release\PursuitGuard-v$VersionName.apk" -Force
+    Write-Host "Public build (no private token): $root\release\PursuitGuard-v$VersionName.apk" -ForegroundColor Green
+}

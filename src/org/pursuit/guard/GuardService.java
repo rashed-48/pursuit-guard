@@ -24,7 +24,7 @@ import android.os.Looper;
 public class GuardService extends Service {
 
     static final int NOTIF_ID = 7;
-    static final String CHANNEL = "status";
+    static final String CHANNEL = "status2";
     static volatile boolean running;
 
     private boolean registered;
@@ -94,10 +94,13 @@ public class GuardService extends Service {
     /** Normal: hidden "Protection active". Lost mode: public "This phone is lost - call ..." on the lock screen. */
     static Notification buildNotification(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
+        // v4: the "protected" notification is visible (low priority, no sound), so the app can never run unnoticed on
+        // someone else's phone. Channel importance can't be raised later, hence a new channel id.
+        if (nm.getNotificationChannel("status") != null) nm.deleteNotificationChannel("status");
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Protection status", NotificationManager.IMPORTANCE_MIN);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Protection status", NotificationManager.IMPORTANCE_LOW);
             ch.setShowBadge(false);
-            ch.setLockscreenVisibility(Notification.VISIBILITY_SECRET);
+            ch.setSound(null, null);
             nm.createNotificationChannel(ch);
         }
         if (nm.getNotificationChannel(LOST_CHANNEL) == null) {
@@ -117,11 +120,15 @@ public class GuardService extends Service {
                     .setVisibility(Notification.VISIBILITY_PUBLIC)
                     .build();
         }
+        android.app.PendingIntent open = android.app.PendingIntent.getActivity(c, 3,
+                new Intent(c, MainActivity.class), android.app.PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_lock_lock)
-                .setContentTitle("Protection active")
+                .setContentTitle("ফোন সুরক্ষিত / Phone protected")
+                .setContentText("Pursuit Guard is protecting this phone")
+                .setContentIntent(open)
                 .setOngoing(true)
-                .setVisibility(Notification.VISIBILITY_SECRET)
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .build();
     }
 

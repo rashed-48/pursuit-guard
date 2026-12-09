@@ -6,6 +6,12 @@ Google Find Hub and Samsung Find only help while the phone is on, online and sig
 
 > Tested on a Samsung Galaxy A54 (One UI 8.5, Android 16). Minimum Android 12.
 
+## Download
+
+**[⬇ PursuitGuard.apk (latest)](https://github.com/rashed-48/pursuit-guard/releases/latest/download/PursuitGuard.apk)** · [All releases](https://github.com/rashed-48/pursuit-guard/releases)
+
+Installation guide in Bangla and English: **[docs/INSTALL_BN.md](docs/INSTALL_BN.md)**. No computer needed: the app opens a step-by-step setup wizard. The PC/ADB steps further down are optional extras.
+
 ## What it does
 
 | Trigger | What happens |
@@ -73,11 +79,14 @@ Also in this repo: [`registry/stolen-imei-registry.html`](registry/stolen-imei-r
    Without a token the app still works, just without the tower map and the online Wi-Fi lookup.
 4. Build:
    ```powershell
-   .\build.ps1
+   .\build.ps1 -VersionCode 40 -VersionName 4.0           # for your own phone (uses your token)
+   .\build.ps1 -VersionCode 40 -VersionName 4.0 -Public   # for public download: no token, copy in release\
    ```
    The first build creates a signing key in `keys/`. **Back it up privately**: updates must be signed with the same key.
 
-## Install and set up (USB debugging on)
+## Optional: extra setup over USB (for developers)
+
+Ordinary users only need the in-app wizard. Over ADB you can additionally grant `WRITE_SECURE_SETTINGS`, which lets the app switch location back on, turn on battery saver in lost mode, and raise Android's SMS limit (allowing larger and more frequent photo SMS). Without it, photo SMS stay small (~9 parts) and at most one per 20 minutes.
 
 ```powershell
 $pkg = "org.pursuit.guard"

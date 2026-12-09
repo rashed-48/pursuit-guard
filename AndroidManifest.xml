@@ -52,6 +52,9 @@
             </intent-filter>
         </activity>
 
+        <!-- First-run setup wizard (Bangla + English) -->
+        <activity android:name=".SetupActivity" android:exported="false" />
+
         <!-- Shown over the lock screen for ~1.5 s to take the wrong-PIN photo -->
         <activity
             android:name=".CaptureActivity"

@@ -83,9 +83,21 @@ public class MainActivity extends Activity {
     private EditText owner, trusted, code, tgToken, lostContact, imei1, imei2;
     private TextView status, log;
 
+    private Button updateBtn;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // First run: the step-by-step setup wizard (phones already set up before v4 skip it).
+        if (!Prefs.get(this).getBoolean("setup_done", false)) {
+            if (Prefs.armed(this)) {
+                Prefs.get(this).edit().putBoolean("setup_done", true).apply();
+            } else {
+                startActivity(new Intent(this, SetupActivity.class));
+                finish();
+                return;
+            }
+        }
         ScrollView sv = new ScrollView(this);
         sv.setFitsSystemWindows(true);
         LinearLayout root = new LinearLayout(this);
@@ -97,8 +109,14 @@ public class MainActivity extends Activity {
         TextView title = text(root, "Pursuit Guard");
         title.setTextSize(24);
         title.setTypeface(Typeface.DEFAULT_BOLD);
+        updateBtn = new Button(this);
+        updateBtn.setAllCaps(false);
+        updateBtn.setVisibility(View.GONE);
+        root.addView(updateBtn);
         status = text(root, "");
         status.setTypeface(Typeface.MONOSPACE);
+        button(root, "সেটআপ গাইড / Setup wizard", new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, SetupActivity.class)); } });
 
         header(root, "Settings");
         owner = field(root, "Your name (appears in alerts)", InputType.TYPE_CLASS_TEXT);
@@ -207,6 +225,11 @@ public class MainActivity extends Activity {
         log.setTextSize(11);
 
         button(root, "Disarm", new View.OnClickListener() { public void onClick(View v) { disarm(); } });
+
+        header(root, "About");
+        text(root, "Pursuit Guard - open source: github.com/" + UpdateCheck.REPO + "\n"
+                + "Offline tower map: data (c) OpenCelliD contributors, CC BY-SA 4.0 (opencellid.org).\n"
+                + "Use only on your own phone.");
 
         setContentView(sv);
         owner.setText(Prefs.owner(this));
@@ -320,6 +343,22 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refresh();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final UpdateCheck.Result r = UpdateCheck.check(MainActivity.this);
+                if (r == null) return;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        updateBtn.setText("নতুন আপডেট / Update available: v" + r.version + "  (tap to download)");
+                        updateBtn.setVisibility(View.VISIBLE);
+                        updateBtn.setOnClickListener(new View.OnClickListener() {
+                            public void onClick(View v) {
+                                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(r.url))); } catch (Exception ignored) {}
+                            } });
+                    }
+                });
+            }
+        }).start();
     }
 
     @Override
@@ -328,37 +367,9 @@ public class MainActivity extends Activity {
     }
 
     private void arm() {
-        String t = trusted.getText().toString().trim();
-        String k = code.getText().toString().trim();
-        if (t.isEmpty()) { toast("Add at least one trusted number"); return; }
-        if (k.length() < 6 || k.contains(" ") || !k.matches(".*[A-Za-z].*")) {
-            toast("Code: 6+ characters, no spaces, at least one letter"); return;
-        }
-        if (!granted(Manifest.permission.READ_PHONE_STATE) || !granted(Manifest.permission.SEND_SMS)) {
-            toast("Do step 1 (permissions) first"); return;
-        }
-        Prefs.get(this).edit()
-                .putString("owner", owner.getText().toString().trim())
-                .putString("trusted", t)
-                .putString("code", k)
-                .putString("lost_contact", lostContact.getText().toString().trim())
-                .putString("imei1", imei1.getText().toString().trim())
-                .putString("imei2", imei2.getText().toString().trim())
-                .apply();
-        // Android asks for confirmation after 30 SMS parts in 30 min; one photo is ~9 parts. Raise the limit.
-        if (LostMode.canWriteSecure(this)) {
-            try {
-                Settings.Global.putInt(getContentResolver(), "sms_outgoing_check_max_count", 300);
-            } catch (Exception ignored) {}
-        }
-        if (!Voice.file(this).exists()) prepareVoice();
-        int sims = SimWatcher.baseline(this);
-        if (sims == 0) { toast("No active SIM found. Insert/unlock your SIM, then ARM again."); return; }
-        Prefs.get(this).edit().putBoolean("armed", true).apply();
-        Jobs.schedulePeriodic(this);
-        GuardService.ensure(this);
-        Prefs.log(this, "ARMED. Your SIM(s): " + SimWatcher.describe(this));
-        toast("Armed. " + sims + " SIM(s) remembered as yours.");
+        String err = Arming.arm(this, owner.getText().toString(), trusted.getText().toString(), code.getText().toString(),
+                lostContact.getText().toString(), imei1.getText().toString(), imei2.getText().toString());
+        toast(err != null ? err : "Armed. Your SIM(s) are remembered as yours.");
         refresh();
     }
 
@@ -409,7 +420,7 @@ public class MainActivity extends Activity {
         sb.append(mark(GuardService.running)).append(" last-message service running\n");
         if (Prefs.suspicious(this)) sb.append("ALERT MODE is on (24 h after a theft sign)\n");
         sb.append(mark(Voice.file(this).exists())).append(" spoken lost message ready\n");
-        sb.append(mark(LostMode.canWriteSecure(this))).append(" battery-saver control (USB grant)\n");
+        sb.append(mark(LostMode.canWriteSecure(this))).append(" extra controls (optional PC setup)\n");
         if (LostMode.isLost(this)) sb.append("*** LOST MODE IS ON ***\n");
         String[] pending = Telegram.outbox(this).list();
         String[] photos = CaptureActivity.photoDir(this).list();
