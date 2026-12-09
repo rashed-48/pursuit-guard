@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Decoder</title>
+<style>
+  :root { --bg:#f6f6f4; --fg:#1b1b1b; --muted:#666; --card:#fff; --line:#d9d9d4; --accent:#0b6bcb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141414; --fg:#eee; --muted:#9a9a9a; --card:#1f1f1f; --line:#333; --accent:#5aa9ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; }
+  p { color:var(--muted); margin:0 0 16px; }
+  textarea { width:100%; min-height:140px; padding:12px; border:1px solid var(--line); border-radius:10px;
+             background:var(--card); color:var(--fg); font:13px/1.4 ui-monospace, monospace; }
+  button { margin-top:10px; padding:10px 18px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-size:1rem; }
+  #out { margin-top:20px; text-align:center; }
+  #out img { width:100%; max-width:360px; image-rendering:auto; border-radius:10px; border:1px solid var(--line); background:#000; }
+  #msg { margin-top:8px; color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pursuit Guard: photo from SMS</h1>
+  <p>Paste the long SMS that starts with <code>data:image/webp;base64,</code>. Spaces or line breaks the SMS app added are removed automatically. Works offline.</p>
+  <textarea id="in" placeholder="data:image/webp;base64,UklGR..."></textarea>
+  <button id="go" type="button">Show photo</button>
+  <div id="out"></div>
+  <div id="msg"></div>
+</main>
+<script>
+  const input = document.getElementById('in');
+  const out = document.getElementById('out');
+  const msg = document.getElementById('msg');
+
+  function decode() {
+    let text = input.value.trim();
+    const i = text.indexOf('base64,');
+    let b64 = (i >= 0 ? text.slice(i + 7) : text).replace(/[^A-Za-z0-9+/=]/g, '');
+    out.innerHTML = '';
+    if (!b64) { msg.textContent = 'Nothing to decode yet.'; return; }
+    const img = new Image();
+    img.alt = 'Photo from SMS';
+    img.onload = () => { msg.textContent = 'Decoded ' + Math.round(b64.length * 3 / 4) + ' bytes, ' + img.naturalWidth + ' x ' + img.naturalHeight + ' px (enlarged).'; };
+    img.onerror = () => { msg.textContent = 'Could not decode. Check that the whole SMS was copied (it is usually ~1300+ characters).'; };
+    img.src = 'data:image/webp;base64,' + b64;
+    out.appendChild(img);
+  }
+  document.getElementById('go').addEventListener('click', decode);
+  input.addEventListener('paste', () => setTimeout(decode, 0));
+</script>
+</body>
+</html>

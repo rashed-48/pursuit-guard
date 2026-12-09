@@ -1,0 +1,305 @@
+<title>Stolen IMEI Registry</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Hind+Siliguri:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column, the IMEI check first (what a buyer needs), then reporting, then the register itself. */
+:root {
+  --bg: #f3f6f4;          /* cool paper */
+  --surface: #ffffff;
+  --ink: #142019;         /* green-black ink */
+  --muted: #5b6b63;
+  --line: #d5dfd9;
+  --green: #006a4e;       /* Bangladesh flag green: clear / action */
+  --red: #c8102e;         /* flag red: stolen stamp */
+  --amber: #9a6400;       /* recovered */
+  --green-soft: #e3f1ec;
+  --red-soft: #fbe7ea;
+  --amber-soft: #fbf0dc;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  --body: "Hind Siliguri", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1411; --surface: #152019; --ink: #e4ece8; --muted: #9aaba3; --line: #2a3a32;
+  --green: #3fb48a; --red: #ff5c70; --amber: #e0a43a;
+  --green-soft: #143327; --red-soft: #3a1820; --amber-soft: #3a2c12; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d1411; --surface: #152019; --ink: #e4ece8; --muted: #9aaba3; --line: #2a3a32;
+  --green: #3fb48a; --red: #ff5c70; --amber: #e0a43a;
+  --green-soft: #143327; --red-soft: #3a1820; --amber-soft: #3a2c12; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1, h2 { font-family: var(--display); letter-spacing: .01em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.05; }
+h2 { font-size: 1.35rem; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 62ch; }
+.eyebrow { font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+header { display: flex; flex-direction: column; gap: 10px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+label { font-weight: 600; font-size: .9rem; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+label small { font-weight: 400; color: var(--muted); }
+input, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; width: 100%; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.imei-input { font: 600 1.35rem/1.2 var(--mono); letter-spacing: .12em; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.row > label { flex: 1 1 220px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+button { font: 600 1rem var(--body); border: 0; border-radius: 6px; padding: 11px 18px; cursor: pointer; background: var(--green); color: #fff; }
+button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 6px 12px; font-size: .85rem; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.hint { font-size: .85rem; color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* the verdict: a stamp, the way a register marks an entry */
+.verdict { border-radius: 8px; padding: 16px; display: flex; gap: 14px; align-items: flex-start; border: 2px solid var(--line); }
+.verdict .stamp { font: 700 1.05rem/1 var(--display); letter-spacing: .14em; text-transform: uppercase; border: 3px solid currentColor;
+  border-radius: 4px; padding: 6px 10px; transform: rotate(-3deg); white-space: nowrap; }
+.verdict .what { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.verdict.stolen { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+.verdict.recovered { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+.verdict.clear { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.verdict.invalid { border-color: var(--red); background: var(--surface); color: var(--red); }
+.verdict .what p, .verdict .what dl { color: var(--ink); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 4px 0 0; font-size: .92rem; }
+dt { color: var(--muted); } dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+.list { display: flex; flex-direction: column; }
+.entry { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.entry:first-child { border-top: 0; }
+.entry .meta { color: var(--muted); font-size: .88rem; }
+.pill { font: 600 .72rem/1 var(--body); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border-radius: 99px; align-self: start; }
+.pill.stolen { background: var(--red-soft); color: var(--red); }
+.pill.recovered { background: var(--amber-soft); color: var(--amber); }
+.actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.msg { font-size: .9rem; }
+.msg.err { color: var(--red); } .msg.ok { color: var(--green); }
+.official { font-size: .9rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.official a { color: var(--green); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Bangladesh · IMEI চুরি রেজিস্টার</span>
+    <h1>Stolen IMEI Registry</h1>
+    <p class="lede">Check a phone before you buy or repair it. Owners of stolen phones list the IMEI here after filing a GD, so a stolen handset is recognised wherever it turns up.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="check-h">
+    <h2 id="check-h">Check an IMEI</h2>
+    <form id="check-form" class="row" novalidate>
+      <label for="check-imei">IMEI <small>Dial *#06# on the phone. Compare with the box label and Settings &gt; About phone.</small>
+        <input id="check-imei" class="imei-input" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="35 XXXXXX XXXXXX X">
+      </label>
+      <button id="check-btn" type="submit">Check</button>
+    </form>
+    <div id="verdict" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="report-h">
+    <h2 id="report-h">Report a stolen phone</h2>
+    <p class="hint">File a General Diary (GD) at your thana first. The GD number is what makes a listing credible to buyers and police.</p>
+    <form id="report-form" novalidate>
+      <div class="grid">
+        <label for="r-imei1">IMEI 1 <small>Required</small><input id="r-imei1" class="mono" inputmode="numeric" maxlength="17" autocomplete="off"></label>
+        <label for="r-imei2">IMEI 2 <small>Dual-SIM phones have two</small><input id="r-imei2" class="mono" inputmode="numeric" maxlength="17" autocomplete="off"></label>
+        <label for="r-model">Brand and model <small>e.g. Samsung Galaxy A54</small><input id="r-model" maxlength="60"></label>
+        <label for="r-colour">Colour<input id="r-colour" maxlength="30"></label>
+        <label for="r-date">Date stolen<input id="r-date" type="date"></label>
+        <label for="r-place">Where <small>Area, thana, district</small><input id="r-place" maxlength="80"></label>
+        <label for="r-gd">GD number and thana <small>e.g. GD 1234, Mohammadpur PS</small><input id="r-gd" maxlength="80"></label>
+        <label for="r-contact">Contact for finders <small>Optional, shown to everyone</small><input id="r-contact" inputmode="tel" maxlength="30"></label>
+      </div>
+      <label for="r-note" style="margin-top:14px">Note <small>Case colour, scratches, sticker: anything a shop can see</small><textarea id="r-note" rows="2" maxlength="300"></textarea></label>
+      <label style="flex-direction:row;align-items:center;gap:8px;margin-top:12px;font-weight:400">
+        <input id="r-consent" type="checkbox" style="width:auto"> I own this phone and have filed a GD for it.
+      </label>
+      <div class="row" style="margin-top:14px"><button id="report-btn" type="submit">List as stolen</button><span id="report-msg" class="msg" aria-live="polite"></span></div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="list-h">
+    <h2 id="list-h">The register</h2>
+    <p id="list-state" class="hint">Loading listings…</p>
+    <div id="list" class="list"></div>
+  </section>
+
+  <footer class="official">
+    <strong style="color:var(--ink)">Official channels</strong>
+    <span>Block the IMEI with BTRC: <a href="https://neir.btrc.gov.bd" target="_blank" rel="noopener">neir.btrc.gov.bd</a></span>
+    <span>Online GD: <a href="https://gd.police.gov.bd" target="_blank" rel="noopener">gd.police.gov.bd</a> · Grameenphone SIM block: 121</span>
+    <span>A phone not listed here can still be stolen. Listings come from owners and are not verified by police.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  let db = null, me = null, isAdmin = false, canWrite = null;
+
+  // ---- IMEI helpers: 15 digits, the last is a Luhn check digit over the first 14 ----
+  const digits = (s) => (s || "").replace(/\D/g, "");
+  function luhnOk(imei) {
+    if (!/^\d{15}$/.test(imei)) return false;
+    let sum = 0;
+    for (let i = 0; i < 15; i++) {
+      let d = +imei[i];
+      if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
+      sum += d;
+    }
+    return sum % 10 === 0;
+  }
+  const fmt = (imei) => imei.length === 15 ? imei.slice(0, 2) + " " + imei.slice(2, 8) + " " + imei.slice(8, 14) + " " + imei.slice(14) : imei;
+  const dateStr = (iso) => { try { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } };
+  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  // ---- check ----
+  function showVerdict(kind, stampText, title, rows, note) {
+    const v = $("verdict"); v.textContent = "";
+    const box = el("div", "verdict " + kind);
+    box.appendChild(el("span", "stamp", stampText));
+    const what = el("div", "what");
+    what.appendChild(el("strong", null, title));
+    if (rows && rows.length) {
+      const dl = el("dl");
+      rows.forEach(([k, val]) => { if (!val) return; dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", null, val)); });
+      what.appendChild(dl);
+    }
+    if (note) what.appendChild(el("p", "hint", note));
+    box.appendChild(what);
+    v.appendChild(box);
+  }
+  function rowsFor(d) {
+    return [["IMEI", fmt(d.imei || "") + (d.imei2 ? " / " + fmt(d.imei2) : "")], ["Phone", [d.model, d.colour].filter(Boolean).join(", ")],
+      ["Stolen", [d.stolenOn ? dateStr(d.stolenOn) : "", d.place].filter(Boolean).join(", ")], ["GD", d.gd], ["Contact", d.contact], ["Note", d.note]];
+  }
+
+  $("check-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const imei = digits($("check-imei").value);
+    if (imei.length !== 15) { showVerdict("invalid", "Check", "An IMEI has 15 digits.", null, "Dial *#06# on the phone and type all 15 digits."); return; }
+    if (!luhnOk(imei)) {
+      showVerdict("invalid", "Invalid", "This is not a valid IMEI.", [["TAC (model code)", imei.slice(0, 8)]],
+        "The last digit doesn't match the check digit. Check for a typo. If the phone itself shows this number, its IMEI may have been rewritten, which is common with stolen phones.");
+      return;
+    }
+    if (!db) { showVerdict("invalid", "Offline", "The register can't be reached in this view.", null, "Sign in to claude.ai and open the registry link again."); return; }
+    $("check-btn").disabled = true;
+    try {
+      let snap = await db.doc("reports/" + imei).get();
+      let d = snap.exists ? snap.data() : null;
+      if (!d) {
+        const q = await db.collection("reports").where("imei2", "==", imei).limit(1).get();
+        if (!q.empty) d = q.docs[0].data();
+      }
+      if (!d) showVerdict("clear", "Not listed", "No stolen-phone report for " + fmt(imei) + ".", [["TAC (model code)", imei.slice(0, 8)]],
+        "Not listed here does not prove a phone is clean. Ask for the box and receipt, and check NEIR.");
+      else if (d.status === "recovered") showVerdict("recovered", "Recovered", "Reported stolen, later marked recovered by the owner.", rowsFor(d), "Confirm with the seller that they are the owner.");
+      else showVerdict("stolen", "Stolen", "This phone is listed as stolen.", rowsFor(d), "Do not buy or unlock it. Contact the thana named in the GD, or the owner's contact above.");
+    } catch (err) {
+      showVerdict("invalid", "Error", "The register didn't answer.", null, "Try again in a moment.");
+    } finally { $("check-btn").disabled = false; }
+  });
+
+  // ---- report ----
+  function setReportEnabled(on, why) {
+    [...$("report-form").elements].forEach((x) => { x.disabled = !on; });
+    if (!on) { const m = $("report-msg"); m.className = "msg"; m.textContent = why; }
+  }
+  $("report-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("report-msg"); msg.className = "msg err";
+    const imei1 = digits($("r-imei1").value), imei2 = digits($("r-imei2").value);
+    if (!luhnOk(imei1)) { msg.textContent = "IMEI 1 is not a valid 15-digit IMEI. Dial *#06# or check the box label."; return; }
+    if (imei2 && !luhnOk(imei2)) { msg.textContent = "IMEI 2 is not valid. Leave it empty if the phone has only one."; return; }
+    const model = $("r-model").value.trim(), place = $("r-place").value.trim(), gd = $("r-gd").value.trim(), stolenOn = $("r-date").value;
+    if (!model || !place || !gd || !stolenOn) { msg.textContent = "Fill in model, date, place and GD number."; return; }
+    if (!$("r-consent").checked) { msg.textContent = "Tick the box to confirm you own the phone and filed a GD."; return; }
+    if (!db) { msg.textContent = "The register can't be reached in this view."; return; }
+    $("report-btn").disabled = true;
+    try {
+      const ref = db.doc("reports/" + imei1);
+      const old = await ref.get();
+      if (old.exists && old.data().by !== me && !isAdmin) { msg.textContent = "This IMEI is already listed by someone else. Ask the registry owner to review it."; return; }
+      await ref.set({
+        imei: imei1, imei2: imei2 || "", model, colour: $("r-colour").value.trim(), stolenOn, place, gd,
+        contact: $("r-contact").value.trim(), note: $("r-note").value.trim(), status: "stolen",
+        reportedAt: new Date().toISOString(), by: me || ""
+      });
+      msg.className = "msg ok"; msg.textContent = "Listed. Shops checking " + fmt(imei1) + " will now see it as stolen.";
+      $("report-form").reset();
+    } catch (err) {
+      msg.textContent = err && err.code === "invalid_argument" ? "You have read-only access. Ask the registry owner for Contributor access to list a phone."
+        : err && err.code === "quota_exceeded" ? "The register is full. Ask the owner to remove old recovered entries." : "Couldn't save. Try again.";
+      if (err && err.code === "invalid_argument") setReportEnabled(false, msg.textContent);
+    } finally { if ($("report-btn")) $("report-btn").disabled = false; }
+  });
+
+  // ---- register list ----
+  function renderList(snap) {
+    const list = $("list"); list.textContent = "";
+    $("list-state").textContent = snap.empty ? "No phones listed yet. The first report appears here." : snap.size + " most recent listings.";
+    snap.docs.forEach((doc) => {
+      const d = doc.data(); if (!d) return;
+      const row = el("div", "entry");
+      const left = el("div");
+      left.appendChild(el("div", null, d.model || "Phone"));
+      left.appendChild(el("div", "mono", fmt(d.imei || "") + (d.imei2 ? "  /  " + fmt(d.imei2) : "")));
+      left.appendChild(el("div", "meta", [d.place, d.stolenOn ? "stolen " + dateStr(d.stolenOn) : "", d.gd].filter(Boolean).join(" · ")));
+      row.appendChild(left);
+      row.appendChild(el("span", "pill " + (d.status === "recovered" ? "recovered" : "stolen"), d.status === "recovered" ? "Recovered" : "Stolen"));
+      if ((me && d.by === me) || isAdmin) {
+        const actions = el("div", "actions");
+        if (d.status !== "recovered") {
+          const b = el("button", "ghost", "Mark recovered");
+          b.type = "button";
+          b.addEventListener("click", async () => { b.disabled = true; try { await db.doc("reports/" + doc.id).update({ status: "recovered", recoveredAt: new Date().toISOString() }); } catch (e) { b.disabled = false; } });
+          actions.appendChild(b);
+        }
+        const del = el("button", "ghost", "Remove");
+        del.type = "button";
+        let armed = false;
+        del.addEventListener("click", async () => {
+          if (!armed) { armed = true; del.textContent = "Tap again to remove"; setTimeout(() => { armed = false; del.textContent = "Remove"; }, 4000); return; }
+          del.disabled = true;
+          try { await db.doc("reports/" + doc.id).delete(); } catch (e) { del.disabled = false; }
+        });
+        actions.appendChild(del);
+        row.appendChild(actions);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  async function start() {
+    const claude = window.claude;
+    if (!claude || !claude.use) { $("list-state").textContent = "Open this page in claude.ai to use the register."; setReportEnabled(false, "Open in claude.ai to report."); return; }
+    db = await claude.use("db");
+    const user = await claude.use("user");
+    if (!db) {
+      $("list-state").textContent = "Sign in to claude.ai to see the register.";
+      setReportEnabled(false, "Sign in to report a phone.");
+      return;
+    }
+    try { me = user ? await user.id() : null; } catch (e) { me = null; }
+    try { isAdmin = user ? !!(await user.canEdit()) : false; } catch (e) { isAdmin = false; }
+    try { canWrite = user ? await user.can("data.write") : null; } catch (e) { canWrite = null; }
+    if (canWrite === false) setReportEnabled(false, "You can check IMEIs. To list a phone, ask the registry owner for Contributor access.");
+
+    const timer = setTimeout(() => { $("list-state").textContent = "The register is taking a while to load. Listings may be out of date."; }, 10000);
+    db.collection("reports").orderBy("reportedAt", "desc").limit(50).onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      renderList(snap);
+    }, () => { clearTimeout(timer); $("list-state").textContent = "The register can't be reached right now."; });
+  }
+  start();
+})();
+</script>

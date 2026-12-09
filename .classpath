@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Only for the VS Code Java extension, so it can resolve android.* classes. The real build is build.ps1. -->
+<classpath>
+    <classpathentry kind="src" path="src"/>
+    <classpathentry kind="src" path="build/gen"/>
+    <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-17"/>
+    <classpathentry kind="lib" path="../android-sdk/platforms/android-36/android.jar"/>
+    <classpathentry kind="output" path="build/ide-classes"/>
+</classpath>

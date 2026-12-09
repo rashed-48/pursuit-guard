@@ -1,0 +1,20 @@
+# Build output and the signed APK
+build/
+*.apk
+*.idsig
+
+# Signing key - NEVER commit. Updates of an installed app must be signed with the same key, so back it up privately.
+keys/
+*.keystore
+*.jks
+
+# Your OpenCelliD / Unwired Labs token and the tower data downloaded with it (regenerate: tools/update-celldb.ps1)
+celldata/
+assets/celldb.bin
+
+# IDE
+.vscode/
+.settings/
+*.iml
+.idea/
+bin/
