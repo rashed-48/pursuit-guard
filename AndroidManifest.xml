@@ -110,6 +110,9 @@
 
         <receiver android:name=".TrackAlarmReceiver" android:exported="false" android:directBootAware="true" />
 
+        <!-- Pairing code typed into the "Extra protection (optional)" notification -->
+        <receiver android:name=".SelfGrantReceiver" android:exported="false" />
+
         <!-- Result of each queued SMS: delete when sent, requeue when it failed -->
         <receiver android:name=".SmsSentReceiver" android:exported="false" android:directBootAware="true" />
 

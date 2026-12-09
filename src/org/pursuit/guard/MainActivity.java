@@ -378,6 +378,7 @@ public class MainActivity extends Activity {
         Jobs.cancelPeriodic(this);
         TrackAlarmReceiver.stop(this);
         GuardService.stop(this);
+        LocationWarning.update(this);
         Prefs.log(this, "Disarmed");
         refresh();
     }

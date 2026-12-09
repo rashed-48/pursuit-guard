@@ -21,7 +21,7 @@ Installation guide in Bangla and English: **[docs/INSTALL_BN.md](docs/INSTALL_BN
 | **Forced restart** (side + volume down) | Detected at the next boot; if nobody unlocks within 2 min, alert with last known and approximate location. |
 | **Shutdown while locked / battery at 5 %** | One last message with the location. |
 | **SIM removed for 10+ min** | Telegram alert over Wi-Fi. |
-| **Location switched off** | Switched back on (needs a one-time ADB grant). |
+| **Location switched off** | Switched back on with *Extra protection*; otherwise a persistent "location is off" warning with a one-tap fix. |
 
 ### Remote commands
 Send by SMS from **any** phone (`<code> COMMAND`) or to your Telegram bot (`/command`):
@@ -61,6 +61,8 @@ No Gradle and no third-party libraries: plain Java against `android.jar`, built 
 | Location sources | `Reporter`, `GeoLookup`, `CellDb`, [`tools/build_celldb.py`](tools/build_celldb.py) |
 | Evidence log + PDF | `Evidence`, `EvidencePdf` |
 | Wrong-PIN detection, uninstall protection | `AdminReceiver` (device admin) |
+| **Extra protection without a PC**: the app grants itself `WRITE_SECURE_SETTINGS` through the phone's own Wireless debugging. A small adb client: mDNS discovery limited to this phone, pairing protocol v1 (TLS + SPAKE2 over edwards25519 + AES-GCM), then `STLS` and one `shell:` command. Guided by heads-up notifications that track progress (Developer options, Wireless debugging, pairing window) and deep-link to the Wireless debugging page; the code is typed in the notification because Android closes the pairing window if any app screen comes on top, and Settings hides overlays there. | `SelfGrant`, `AdbWireless`, `Spake2`, `AdbKeys`, `SelfGrantReceiver` |
+| Setup wizard (Bangla + English), update check, location-off warning | `SetupActivity`, `Arming`, `UpdateCheck`, `LocationWarning` |
 | Works before the first unlock after a restart | direct-boot-aware components, device-protected storage |
 
 Also in this repo: [`registry/stolen-imei-registry.html`](registry/stolen-imei-registry.html), a small shared stolen-IMEI register page (IMEI Luhn check, owner listings with GD number), made to run as a claude.ai artifact with a shared database.
@@ -86,7 +88,7 @@ Also in this repo: [`registry/stolen-imei-registry.html`](registry/stolen-imei-r
 
 ## Optional: extra setup over USB (for developers)
 
-Ordinary users only need the in-app wizard. Over ADB you can additionally grant `WRITE_SECURE_SETTINGS`, which lets the app switch location back on, turn on battery saver in lost mode, and raise Android's SMS limit (allowing larger and more frequent photo SMS). Without it, photo SMS stay small (~9 parts) and at most one per 20 minutes.
+Ordinary users only need the in-app wizard, including its optional **Extra protection** step, which grants `WRITE_SECURE_SETTINGS` on the phone itself via Wireless debugging. That permission lets the app switch location back on, turn on battery saver in lost mode, and raise Android's SMS limit (larger, more frequent photo SMS). Without it, photo SMS stay small (~9 parts) and at most one per 20 minutes. The same can be done over USB:
 
 ```powershell
 $pkg = "org.pursuit.guard"

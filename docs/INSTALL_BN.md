@@ -47,6 +47,26 @@ If Android says **"Restricted setting"** for SMS or Device admin:
 শেষ ধাপে **"সুরক্ষা চালু করুন"** চাপুন। আপনার **গোপন কোড** লিখে রাখুন আর পরিবারকে জানান।
 On the last step tap **"Turn on protection"**. Write down your **secret code** and tell your family.
 
+### অতিরিক্ত সুরক্ষা (ঐচ্ছিক) / Extra protection (optional)
+
+সেটআপ গাইডের একদম নিচে **"অতিরিক্ত সুরক্ষা"**। চালু করলে: কেউ লোকেশন বন্ধ করলে অ্যাপ নিজেই আবার চালু করবে, হারানো মোডে ব্যাটারি সেভার, আর চোরের আরও পরিষ্কার ছবি SMS-এ।
+At the very bottom of the setup guide. Adds: location is switched back on automatically, battery saver in lost mode, and clearer thief photos by SMS.
+
+একবারই, ৩-৫ মিনিট, **Wi-Fi চালু রাখুন** / One time only, 3-5 minutes, **keep Wi-Fi on**:
+1. **"শুরু করুন"** চাপুন। অ্যাপ সঠিক পাতা খুলে দেবে, প্রতিটি ধাপ উপরে বার্তা হিসেবে আসবে। / Tap **Start**. The app opens the right page and pops up each step.
+2. Developer options বন্ধ থাকলে **Build number**-এ ৭ বার চাপুন। / If needed, tap **Build number** 7 times.
+3. **Wireless debugging**-এর সুইচ চালু করুন → **Allow**। / Switch **Wireless debugging** on → **Allow**.
+4. **Pair device with pairing code** চাপুন। ৬ সংখ্যার কোড দেখাবে। / Tap **Pair device with pairing code**. A 6-digit code appears.
+5. উপরে বার্তা আসবে → **"✏️ কোড লিখুন"** বোতাম চাপুন → কোড লিখে **➤** চাপুন। (বার্তার লেখায় নয়, বোতামে চাপুন।)
+   A message pops up → tap the **"✏️ Enter code"** button → type the code → press **➤**. (Tap the button, not the message text.)
+6. **✓** এলে **Wireless debugging বন্ধ** করে দিন। অনুমতি থেকে যাবে। / When it says **✓**, switch **Wireless debugging off**. The permission stays.
+
+> কোড কেন নিজে লিখতে হয়? Android নিরাপত্তার জন্য চায় একজন মানুষ কোডটি দিক, যাতে কোনো অ্যাপ গোপনে ফোনের নিয়ন্ত্রণ নিতে না পারে।
+> Why type it yourself? Android requires a person to enter it, so no app can ever take control of a phone silently.
+
+কঠিন লাগলে বাদ দিন। মূল সুরক্ষা এটা ছাড়াই কাজ করে। অথবা কোনো মোবাইল সার্ভিসিং দোকানে কম্পিউটার দিয়ে এক মিনিটে করিয়ে নিতে পারেন।
+Too hard? Skip it: the core protection works without it. Or ask a phone repair shop; with a PC it takes a minute.
+
 ## ৪. ফোন হারালে / If your phone is lost
 
 যেকোনো ফোন থেকে আপনার নম্বরে SMS পাঠান (ধরুন কোড `Shapla4821`):

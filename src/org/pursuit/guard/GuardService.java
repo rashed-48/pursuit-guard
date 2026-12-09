@@ -144,11 +144,12 @@ public class GuardService extends Service {
         registerReceiver(airplaneReceiver, new IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED), Context.RECEIVER_NOT_EXPORTED);
         poller = new TelegramPoller(this);
         new Thread(poller, "telegram-commands").start();
-        if (shouldForceLocation(this)) {
-            new Thread(new Runnable() {
-                @Override public void run() { Reporter.ensureLocationOn(GuardService.this); }
-            }, "location-on").start();
-        }
+        new Thread(new Runnable() {
+            @Override public void run() {
+                if (shouldForceLocation(GuardService.this)) Reporter.ensureLocationOn(GuardService.this);
+                LocationWarning.update(GuardService.this);
+            }
+        }, "location-on").start();
 
         // Keep a "last known location" fresh (every ~5 min, low power) in storage that survives a forced restart.
         // The passive listener also captures, for free, any fix another app (Maps, etc.) gets.
@@ -199,10 +200,12 @@ public class GuardService extends Service {
     /** Location switched off (by anyone): switch it straight back on. */
     private final BroadcastReceiver locationModeReceiver = new BroadcastReceiver() {
         @Override public void onReceive(final Context c, Intent i) {
-            LocationManager lm = c.getSystemService(LocationManager.class);
-            if (lm == null || lm.isLocationEnabled() || !shouldForceLocation(c)) return;
             new Thread(new Runnable() {
-                @Override public void run() { Reporter.ensureLocationOn(c); }
+                @Override public void run() {
+                    LocationManager lm = c.getSystemService(LocationManager.class);
+                    if (lm != null && !lm.isLocationEnabled() && shouldForceLocation(c)) Reporter.ensureLocationOn(c);
+                    LocationWarning.update(c);   // still off (no extra protection): warn the owner with a one-tap fix
+                }
             }, "location-on").start();
         }
     };

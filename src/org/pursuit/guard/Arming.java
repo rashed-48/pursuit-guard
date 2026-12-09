@@ -117,6 +117,7 @@ final class Arming {
             }
         }
         Prefs.log(c, "ARMED. Your SIM(s): " + SimWatcher.describe(c));
+        LocationWarning.update(c);
         return null;
     }
 }

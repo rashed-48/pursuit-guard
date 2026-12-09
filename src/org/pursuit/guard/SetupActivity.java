@@ -29,7 +29,7 @@ public class SetupActivity extends Activity implements View.OnClickListener {
     private static final int REQ_PERMS = 1, REQ_BG = 2, REQ_CONTACT = 10;
     private static final int GREEN = Color.rgb(0, 106, 78), GREY = Color.rgb(110, 110, 110);
 
-    private TextView sPerms, sBg, sAdmin, sBattery, sFull, restrictedHelp, doneText;
+    private TextView sPerms, sBg, sAdmin, sBattery, sFull, restrictedHelp, doneText, sLocOn, sExtra;
     private EditText owner, trusted, code, lostContact, imei1, imei2;
     private CheckBox consent;
     private LinearLayout root;
@@ -77,6 +77,10 @@ public class SetupActivity extends Activity implements View.OnClickListener {
                 + "On the next page choose \"Allow all the time\".");
         button(c2, "সেট করুন / Set", "bg");
         sBg = status(c2);
+        text(c2, "লোকেশন সবসময় চালু রাখুন। বন্ধ থাকলে চুরি হলে ফোন খোঁজা যাবে না।\n"
+                + "Keep location switched on. If it's off, a stolen phone can't be located.", 13, false, GREY);
+        button(c2, "লোকেশন চালু করুন / Turn location on", "location");
+        sLocOn = status(c2);
 
         // 3. device admin
         LinearLayout c3 = card("৩. সুরক্ষা অনুমতি / Device admin",
@@ -121,6 +125,30 @@ public class SetupActivity extends Activity implements View.OnClickListener {
         go.setTextSize(18);
         doneText = text(c7, "", 14, false, GREEN);
         doneText.setVisibility(View.GONE);
+
+        // ---- optional ----
+        text(root, "\nআরও সুরক্ষা (ঐচ্ছিক) / More protection (optional)", 20, true, Color.BLACK);
+
+        if ("samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER)) {
+            LinearLayout s1 = card("Samsung: লক স্ক্রিন থেকে বন্ধ করা আটকান / Block switching things off while locked",
+                    "চোর যেন লক স্ক্রিন থেকেই লোকেশন, মোবাইল ডেটা বা এয়ারপ্লেন মোড বদলাতে না পারে।\n"
+                    + "So a thief can't switch off location or mobile data, or turn on airplane mode, from the lock screen.\n\n"
+                    + "পরের পাতায় / On the next page: Secure lock settings → PIN দিন → \"Lock network and security\" চালু করুন। "
+                    + "সাথে \"Require authentication to power off\" থাকলে সেটাও চালু করুন।");
+            button(s1, "সেটিংস খুলুন / Open settings", "samsung");
+            text(s1, "(এটা অ্যাপ নিজে দেখতে পারে না, নিজে চালু করে নিন / The app can't check this, so turn it on yourself)", 12, false, GREY);
+        }
+
+        LinearLayout x = card("অতিরিক্ত সুরক্ষা / Extra protection",
+                "চালু করলে: লোকেশন কেউ বন্ধ করলে অ্যাপ নিজেই আবার চালু করবে, হারানো মোডে ব্যাটারি সেভার, আর চোরের আরও পরিষ্কার ছবি SMS-এ।\n"
+                + "Adds: location is switched back on automatically, battery saver in lost mode, and clearer thief photos by SMS.\n\n"
+                + "একবারই করতে হয়, ৩-৫ মিনিট, Wi-Fi চালু রাখুন। \"শুরু করুন\" চাপলে অ্যাপ সঠিক পাতা খুলে দেবে আর "
+                + "প্রতিটি ধাপ উপরে বার্তা হিসেবে দেখাবে।\n"
+                + "কোড দেখালে উপরে বার্তা আসবে → \"✏️ কোড লিখুন\" চাপুন → কোড লিখে ➤ চাপুন। (বার্তার লেখায় নয়, বোতামে চাপুন।)\n\n"
+                + "One time only, 3-5 minutes, keep Wi-Fi on. Tap Start: the app opens the right page and pops up each step. "
+                + "When the code shows, a message pops up → tap \"✏️ Enter code\" → type it → press ➤.");
+        button(x, "শুরু করুন / Start", "extra");
+        sExtra = status(x);
 
         setContentView(sv);
 
@@ -176,6 +204,10 @@ public class SetupActivity extends Activity implements View.OnClickListener {
         mark(sAdmin, Arming.admin(this));
         mark(sBattery, Arming.battery(this));
         mark(sFull, Arming.fullScreen(this));
+        boolean locOn = getSystemService(android.location.LocationManager.class).isLocationEnabled();
+        sLocOn.setText(locOn ? "✓ লোকেশন চালু / Location is on" : "✗ লোকেশন বন্ধ / Location is off");
+        sLocOn.setTextColor(locOn ? GREEN : Color.rgb(190, 30, 30));
+        mark(sExtra, LostMode.canWriteSecure(this));
     }
 
     private void finishSetup() {
@@ -247,6 +279,24 @@ public class SetupActivity extends Activity implements View.OnClickListener {
                 toast("পাঠানো হচ্ছে… / Sending… (~40 s)");
                 break;
             }
+            case "location":
+                startActivity(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                break;
+            case "samsung":
+                try {
+                    startActivity(new Intent().setClassName("com.android.settings", "com.android.settings.Settings$LockscreenSettingsActivity"));
+                } catch (Exception e) {
+                    startActivity(new Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS));
+                }
+                break;
+            case "about":
+                startActivity(new Intent(android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS));
+                break;
+            case "extra":
+                if (LostMode.canWriteSecure(this)) { toast("✓ আগেই চালু আছে / Already on"); break; }
+                if (!Arming.granted(this, Manifest.permission.POST_NOTIFICATIONS)) { toast("আগে ধাপ ১ করুন / Do step 1 first"); break; }
+                SelfGrant.start(this);
+                break;
             case "done":
                 startActivity(new Intent(this, MainActivity.class));
                 finish();
