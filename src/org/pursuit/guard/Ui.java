@@ -375,6 +375,14 @@ final class Ui {
 
     static void toast(Context c, String s) { Toast.makeText(c, s, Toast.LENGTH_LONG).show(); }
 
+    /** Toast from any thread (background jobs, receivers). */
+    static void toastFromAnyThread(Context c, final String s) {
+        final Context app = c.getApplicationContext();
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+            @Override public void run() { Toast.makeText(app, s, Toast.LENGTH_LONG).show(); }
+        });
+    }
+
     static void copy(Context c, String text) {
         c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Pursuit Guard", text));
         toast(c, L.t(c, "Copy হয়েছে", "Copied"));

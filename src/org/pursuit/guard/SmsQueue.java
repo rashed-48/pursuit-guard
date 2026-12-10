@@ -74,6 +74,34 @@ final class SmsQueue {
         flush(c, false);
     }
 
+    /**
+     * Tests from the "Test it" screen: one try right now, never queued or retried. No signal / no balance: the SMS is
+     * simply not sent, and nothing goes out later. The result is shown as a toast.
+     * @return false when it couldn't even be handed to Android (no SIM / no signal / error)
+     */
+    static boolean sendOnce(Context c, String to, String text) {
+        if (to == null || to.isEmpty()) return false;
+        int sub = SimWatcher.firstActiveSub(c);
+        if (sub < 0 || !inService(c, sub)) {
+            Prefs.log(c, "Test SMS not sent: no SIM or no signal (not kept for later)");
+            return false;
+        }
+        try {
+            SmsManager sm = c.getSystemService(SmsManager.class).createForSubscriptionId(sub);
+            ArrayList<String> pieces = sm.divideMessage(text);
+            String name = String.format(Locale.US, "%s%013d_%04d", TEST_PREFIX, System.currentTimeMillis(), RND.nextInt(10000));
+            ArrayList<PendingIntent> si = new ArrayList<>();
+            for (int i = 0; i < pieces.size(); i++) si.add(i == pieces.size() - 1 ? sentIntent(c, name) : null);
+            sm.sendMultipartTextMessage(to, null, pieces, si, null);
+            return true;
+        } catch (Exception e) {
+            Prefs.log(c, "Test SMS not sent (" + e.getClass().getSimpleName() + ", not kept for later)");
+            return false;
+        }
+    }
+
+    private static final String TEST_PREFIX = "test_";
+
     static void flush(Context c) { flush(c, false); }
 
     /** @param force ignore the back-off timer (a SIM just appeared, airplane mode just went off). */
@@ -144,6 +172,15 @@ final class SmsQueue {
 
     /** Called by SmsSentReceiver with Android's result for the last part of a message. */
     static void onResult(Context c, String name, int resultCode) {
+        if (name.startsWith(TEST_PREFIX)) {                   // a test: report it, never retry
+            boolean ok = resultCode == Activity.RESULT_OK;
+            Prefs.log(c, ok ? "Test SMS sent" : "Test SMS not sent (code " + resultCode + ", no balance or signal?) - not kept for later");
+            Ui.toastFromAnyThread(c, ok
+                    ? L.t(c, "✓ Test SMS পাঠানো হয়েছে", "✓ Test SMS sent")
+                    : L.t(c, "Test SMS যায়নি (Balance বা Signal নেই?)। পরে আর পাঠানো হবে না।",
+                            "Test SMS not sent (no balance or signal?). It won't be sent later."));
+            return;
+        }
         File sending = new File(dir(c), name);
         if (!sending.exists()) return;
         if (resultCode == Activity.RESULT_OK) {

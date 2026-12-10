@@ -48,6 +48,18 @@ public class GuardJobService extends JobService {
 
             case "alert": {
                 String msg = Reporter.build(c, b.getString("reason", "ALERT"), true);
+                if (b.getBoolean("test", false)) {
+                    // "Test it" screen: one try now, never queued (no balance / no internet = simply not sent).
+                    if (Telegram.configured(c)) {
+                        try { Telegram.sendMessage(Telegram.token(c), Telegram.chat(c), msg); }
+                        catch (Exception e) { Prefs.log(c, "Test Telegram message not sent (no internet?) - not kept for later"); }
+                    }
+                    boolean any = false;
+                    for (String n : Prefs.trusted(c)) any |= Reporter.sendSmsOnce(c, n, msg);
+                    if (!any) Ui.toastFromAnyThread(c, L.t(c, "Test SMS যায়নি: Signal বা SIM নেই। পরে আর পাঠানো হবে না।",
+                            "Test SMS not sent: no signal or SIM. It won't be sent later."));
+                    break;
+                }
                 Telegram.queueText(c, msg);
                 int ok = 0;
                 for (String n : Prefs.trusted(c)) if (Reporter.sendSms(c, sub, n, msg)) ok++;

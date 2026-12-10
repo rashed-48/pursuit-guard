@@ -120,6 +120,11 @@ final class Reporter {
         return true;
     }
 
+    /** For tests only: one try now, never queued (see SmsQueue.sendOnce). */
+    static boolean sendSmsOnce(Context c, String to, String text) {
+        return SmsQueue.sendOnce(c, to, text);
+    }
+
     // ---------- location ----------
 
     static Location currentLocation(Context c, int timeoutSec) {

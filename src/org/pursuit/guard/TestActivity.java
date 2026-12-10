@@ -30,6 +30,7 @@ public class TestActivity extends Activity {
                     if (!Prefs.armed(TestActivity.this)) { Ui.toast(TestActivity.this, L.t(TestActivity.this, "আগে Setup শেষ করুন", "Finish the setup first")); return; }
                     PersistableBundle b = Jobs.task("alert");
                     b.putString("reason", "TEST alert - please ignore");
+                    b.putBoolean("test", true);                 // one try only, never queued for later
                     Jobs.run(TestActivity.this, b, 0);
                     Ui.toast(TestActivity.this, L.t(TestActivity.this, "পাঠানো হচ্ছে…", "Sending…"));
                 } });
@@ -89,11 +90,14 @@ public class TestActivity extends Activity {
                 String msg;
                 try {
                     String data = PhotoSms.encode(TestActivity.this, newest);
-                    Reporter.sendSms(TestActivity.this, -1, t.get(0),
+                    // A test: one try now, never queued. No balance / no signal = not sent, nothing goes out later.
+                    boolean ok = Reporter.sendSmsOnce(TestActivity.this, t.get(0),
                             "[PursuitGuard] TEST photo. Next SMS = the photo: copy it whole and paste into Chrome's address bar.");
-                    Reporter.sendSms(TestActivity.this, -1, t.get(0), data);
-                    msg = L.t(TestActivity.this, "পাঠানো হয়েছে (" + PhotoSms.parts(data) + " টি SMS অংশ)",
-                            "Sent (" + PhotoSms.parts(data) + " SMS parts)");
+                    if (ok) ok = Reporter.sendSmsOnce(TestActivity.this, t.get(0), data);
+                    msg = ok ? L.t(TestActivity.this, "পাঠানো হচ্ছে (" + PhotoSms.n(TestActivity.this, PhotoSms.parts(data)) + "টি SMS অংশ)…",
+                                    "Sending (" + PhotoSms.parts(data) + " SMS parts)…")
+                            : L.t(TestActivity.this, "যায়নি: Signal বা SIM নেই। পরে আর পাঠানো হবে না।",
+                                    "Not sent: no signal or SIM. It won't be sent later.");
                 } catch (Exception e) {
                     msg = "Failed: " + e.getMessage();
                 }

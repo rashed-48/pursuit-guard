@@ -337,6 +337,7 @@ public class SetupActivity extends Activity implements View.OnClickListener {
             case "test": {
                 android.os.PersistableBundle b = Jobs.task("alert");
                 b.putString("reason", "TEST alert - please ignore");
+                b.putBoolean("test", true);                     // one try only, never queued for later
                 Jobs.run(this, b, 0);
                 toast("পাঠানো হচ্ছে… / Sending… (~40 s)");
                 break;
