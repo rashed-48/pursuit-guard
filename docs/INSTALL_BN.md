@@ -52,7 +52,10 @@ On the last step tap **"Turn on protection"**. Write down your **secret code** a
 সেটআপ গাইডের একদম নিচে **"অতিরিক্ত সুরক্ষা"**। চালু করলে: কেউ লোকেশন বন্ধ করলে অ্যাপ নিজেই আবার চালু করবে, হারানো মোডে ব্যাটারি সেভার, আর চোরের আরও পরিষ্কার ছবি SMS-এ।
 At the very bottom of the setup guide. Adds: location is switched back on automatically, battery saver in lost mode, and clearer thief photos by SMS.
 
-একবারই, ৩-৫ মিনিট, **Wi-Fi চালু রাখুন** / One time only, 3-5 minutes, **keep Wi-Fi on**:
+একবারই, ৩-৫ মিনিট, **Wi-Fi চালু রাখুন** / One time only, 3-5 minutes, **keep Wi-Fi on**.
+Wi-Fi না থাকলে অন্য কারো ফোনের **Hotspot**-এ যুক্ত হোন। Internet লাগবে না, ওই ফোনের Mobile data বন্ধ থাকলেও চলবে। / No Wi-Fi? Connect to another phone's **hotspot**. No internet is needed; its mobile data can even be off.
+কম্পিউটার থাকলে Wi-Fi ছাড়াও হয় (USB debugging) / With a computer it also works without Wi-Fi (USB debugging): `adb shell pm grant org.pursuit.guard android.permission.WRITE_SECURE_SETTINGS`
+
 1. **"শুরু করুন"** চাপুন। অ্যাপ সঠিক পাতা খুলে দেবে, প্রতিটি ধাপ উপরে বার্তা হিসেবে আসবে। / Tap **Start**. The app opens the right page and pops up each step.
 2. Developer options বন্ধ থাকলে **Build number**-এ ৭ বার চাপুন। / If needed, tap **Build number** 7 times.
 3. **Wireless debugging**-এর সুইচ চালু করুন → **Allow**। / Switch **Wireless debugging** on → **Allow**.

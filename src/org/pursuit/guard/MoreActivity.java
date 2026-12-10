@@ -35,9 +35,9 @@ public class MoreActivity extends Activity {
         boolean on = LostMode.canWriteSecure(this);
         Ui.chip(x, on ? L.t(this, "✓ চালু করা আছে", "✓ Turned on") : L.t(this, "বন্ধ করা আছে", "Turned off"), on ? Ui.GOOD : Ui.muted(this));
         Ui.note(x, L.t(this, "চোর Location বন্ধ করলেও App আবার চালু করে দেবে, Google Theft protection নিজেই চালু হবে, Lost mode-এ Battery saver, আর SMS-এ আরও পরিষ্কার ছবি। "
-                        + "একবারই করতে হয়, Wi-Fi লাগবে। App নিজেই সঠিক Page খুলে দেবে; Code দেখালে উপরের Notification-এর \"✏️ Code লিখুন\" চাপবেন।",
+                        + "একবারই করতে হয়, Wi-Fi লাগবে (না থাকলে অন্য ফোনের Hotspot, Internet লাগবে না)। App নিজেই সঠিক Page খুলে দেবে; Code দেখালে উপরের Notification-এর \"✏️ Code লিখুন\" চাপবেন।",
                 "Switches location back on if a thief turns it off, turns on Google Theft protection for you, battery saver in lost mode, and clearer photo SMS. "
-                        + "One time only, needs Wi-Fi. The app opens each page; when the code shows, tap \"✏️ Enter code\" in the message at the top."))
+                        + "One time only, needs Wi-Fi (or another phone's hotspot, no internet needed). The app opens each page; when the code shows, tap \"✏️ Enter code\" in the message at the top."))
                 .setPadding(0, Ui.dp(this, 8), 0, 0);
         if (!on) {
             Ui.button(x, L.t(this, "শুরু করুন", "Start"), true, new View.OnClickListener() {

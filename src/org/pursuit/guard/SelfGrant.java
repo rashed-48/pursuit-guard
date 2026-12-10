@@ -75,6 +75,21 @@ final class SelfGrant {
         return Settings.Global.getInt(c.getContentResolver(), Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1;
     }
 
+    /** Connected to any Wi-Fi network, even one without internet (Android may then keep mobile data as default). */
+    @SuppressWarnings("deprecation")
+    static boolean onWifi(Context c) {
+        try {
+            android.net.ConnectivityManager cm = c.getSystemService(android.net.ConnectivityManager.class);
+            for (android.net.Network n : cm.getAllNetworks()) {
+                android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                if (nc != null && nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) return true;
+            }
+            return false;
+        } catch (Exception e) {
+            return true;                      // can't tell: don't block the guide
+        }
+    }
+
     // ---------- the guide ----------
 
     /** Called from the app (foreground): opens the first screen right away, then follows the user. */
@@ -108,6 +123,18 @@ final class SelfGrant {
                             + "Step 1 of 3: open <b>Software information</b> and tap <b>Build number</b> 7 times.",
                             aboutPhone());
                     sleep(1500);
+                    continue;
+                }
+                if (!onWifi(c)) {
+                    // Wireless debugging refuses to switch on without a Wi-Fi network. No home Wi-Fi is common:
+                    // another phone's hotspot works, and it needs no internet (pairing stays inside this phone).
+                    step(c, 20, "Wi-Fi-এ যুক্ত হোন<br>Connect to Wi-Fi first",
+                            "Wireless debugging-এর জন্য যেকোনো Wi-Fi লাগবে। Wi-Fi না থাকলে অন্য কারো ফোনের <b>Hotspot</b>-এ যুক্ত হোন, "
+                            + "Internet লাগবে না (ওই ফোনের Mobile data বন্ধ থাকলেও চলবে)।<br>"
+                            + "Wireless debugging needs any Wi-Fi. No Wi-Fi? Connect to another phone's <b>hotspot</b>. "
+                            + "Internet isn't needed (its mobile data can even be off).",
+                            new Intent(Settings.ACTION_WIFI_SETTINGS));
+                    sleep(2000);
                     continue;
                 }
                 if (AdbWireless.discover(c, AdbWireless.CONNECT_SERVICE, 2500) == null) {
