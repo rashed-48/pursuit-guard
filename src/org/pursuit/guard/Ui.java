@@ -377,6 +377,6 @@ final class Ui {
 
     static void copy(Context c, String text) {
         c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Pursuit Guard", text));
-        toast(c, L.t(c, "কপি হয়েছে", "Copied"));
+        toast(c, L.t(c, "Copy হয়েছে", "Copied"));
     }
 }

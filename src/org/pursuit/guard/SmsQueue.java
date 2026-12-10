@@ -25,6 +25,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Every outgoing SMS goes through here: written to an outbox, deleted only once Android reports it left the phone.
  * No SIM, no signal, airplane mode, phone restarted: it waits and goes out when a SIM has service again.
+ * Refused by the network while the phone HAS signal (usually no balance): one more try after 2 minutes, then it is
+ * dropped for good, so nothing goes out hours later after a recharge.
  *
  * Guard rails (a retry storm once crashed the app and triggered Android's "sending a large number of SMS" prompt):
  *  - only sends when the SIM is actually in service and airplane mode is off;
@@ -86,6 +88,10 @@ final class SmsQueue {
             if (born > 0 && now - born > MAX_AGE_MS) {
                 f.delete();
                 Prefs.log(c, "Dropped an SMS older than 3 days");
+            } else if (f.getName().endsWith("_r.sms") && now - f.lastModified() > REFUSED_MAX_WAIT_MS) {
+                // Refused once (no balance?) and the 2-minute retry never ran (app was asleep): drop it, never send late.
+                f.delete();
+                Prefs.log(c, "SMS not sent: refused by the network earlier (no balance?) - dropped, it will NOT be sent later");
             } else if (f.getName().endsWith(".sending") && now - f.lastModified() > STALE_SENDING_MS) {
                 f.renameTo(new File(f.getParent(), base(f) + ".sms"));
             }
@@ -144,10 +150,36 @@ final class SmsQueue {
             sending.delete();
             Prefs.get(c).edit().putInt("sms_fails", 0).putLong("sms_next_try", 0).apply();
         } else {
-            sending.renameTo(new File(sending.getParent(), base(sending) + ".sms"));
-            backOff(c, "SMS failed (code " + resultCode + ")");
+            int sub = SimWatcher.firstActiveSub(c);
+            boolean noSignal = resultCode == SmsManager.RESULT_ERROR_RADIO_OFF || resultCode == SmsManager.RESULT_ERROR_NO_SERVICE
+                    || resultCode == 9 /* RESULT_RADIO_NOT_AVAILABLE */ || resultCode == 100 /* RESULT_RIL_RADIO_NOT_AVAILABLE */
+                    || sub < 0 || !inService(c, sub);
+            if (noSignal) {
+                // No signal / airplane mode / no SIM: keep it and send when the phone has service again (a thief's
+                // airplane mode or a dead zone must not lose the alert).
+                sending.renameTo(new File(sending.getParent(), base(sending) + ".sms"));
+                backOff(c, "SMS waiting for signal (code " + resultCode + ")");
+                return;
+            }
+            // The phone HAD signal and the network still refused it: usually no balance. Try once more in 2 minutes
+            // (a passing network hiccup), then drop it, so it never goes out hours later after a recharge.
+            if (base(sending).endsWith("_r")) {
+                sending.delete();
+                Prefs.get(c).edit().putInt("sms_fails", 0).putLong("sms_next_try", 0).apply();
+                Prefs.log(c, "SMS not sent: the network refused it twice (no balance?) - dropped, it will NOT be sent later");
+                return;
+            }
+            File refused = new File(sending.getParent(), base(sending) + "_r.sms");
+            sending.renameTo(refused);
+            refused.setLastModified(System.currentTimeMillis());
+            Prefs.get(c).edit().putLong("sms_next_try", System.currentTimeMillis() + RETRY_REFUSED_MS).apply();
+            Prefs.log(c, "SMS refused by the network (code " + resultCode + ", no balance?) - one more try in 2 min, then dropped");
+            scheduleRetry(c, RETRY_REFUSED_MS);
         }
     }
+
+    private static final long RETRY_REFUSED_MS = 2 * 60_000L;
+    private static final long REFUSED_MAX_WAIT_MS = 15 * 60_000L;
 
     private static void backOff(Context c, String why) {
         int n = Prefs.get(c).getInt("sms_fails", 0) + 1;

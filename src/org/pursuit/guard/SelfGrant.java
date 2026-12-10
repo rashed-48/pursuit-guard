@@ -111,9 +111,9 @@ final class SelfGrant {
                     continue;
                 }
                 if (AdbWireless.discover(c, AdbWireless.CONNECT_SERVICE, 2500) == null) {
-                    step(c, 2, "ধাপ ২/৩: উপরের <b>সুইচটি চালু</b> করুন<br>Step 2 of 3: switch <b>Wireless debugging</b> on",
-                            "<b>Wireless debugging</b>-এর সুইচ চালু করে <b>Allow</b> চাপুন। Wi-Fi চালু থাকতে হবে। "
-                            + "(এই পাতা না খুললে এখানে চাপুন)<br>"
+                    step(c, 2, "ধাপ ২/৩: উপরের <b>Switch-টি চালু</b> করুন<br>Step 2 of 3: switch <b>Wireless debugging</b> on",
+                            "<b>Wireless debugging</b>-এর Switch চালু করে <b>Allow</b> চাপুন। Wi-Fi চালু থাকতে হবে। "
+                            + "(এই Page না খুললে এখানে চাপুন)<br>"
                             + "Step 2 of 3: switch <b>Wireless debugging</b> on at the top, then <b>Allow</b>.",
                             wirelessDebuggingPage(c));
                     continue;
@@ -122,8 +122,8 @@ final class SelfGrant {
                 if (pair == null) {
                     codeAsked = false;
                     step(c, 3, "ধাপ ৩/৩: <b>Pair device with pairing code</b> চাপুন<br>Step 3 of 3: tap <b>Pair device with pairing code</b>",
-                            "সুইচের নিচের <b>Pair device with pairing code</b> চাপুন। কোড দেখালে আমি একটা বার্তা পাঠাব, "
-                            + "সেখানেই কোড লিখবেন।<br>Step 3 of 3: tap <b>Pair device with pairing code</b>. When the code "
+                            "Switch-এর নিচের <b>Pair device with pairing code</b> চাপুন। Code দেখালে আমি একটা Notification পাঠাব, "
+                            + "সেখানেই Code লিখবেন।<br>Step 3 of 3: tap <b>Pair device with pairing code</b>. When the code "
                             + "shows, a message pops up here to type it in.",
                             wirelessDebuggingPage(c));
                     continue;
@@ -131,8 +131,8 @@ final class SelfGrant {
                 pairingAt = pair;
                 if (!codeAsked) {
                     codeAsked = true;
-                    askCode(c, "👉 এখানে <b>✏️ কোড লিখুন</b> চাপুন<br>👉 Tap <b>✏️ Enter code</b> here",
-                            "স্ক্রিনের ৬ সংখ্যার কোডটি এখানেই লিখে <b>➤</b> চাপুন। কোডের উইন্ডো খোলা থাকবে।<br>"
+                    askCode(c, "👉 এখানে <b>✏️ Code লিখুন</b> চাপুন<br>👉 Tap <b>✏️ Enter code</b> here",
+                            "Screen-এর ৬ সংখ্যার Code-টি এখানেই লিখে <b>➤</b> চাপুন। Code-এর Window খোলা থাকবে।<br>"
                             + "Tap <b>✏️ Enter code</b> below, type the 6 digits from the screen, press <b>➤</b>.");
                 }
                 sleep(2000);
@@ -148,12 +148,12 @@ final class SelfGrant {
     static void onCode(final Context c, String typed) {
         final String code = typed == null ? "" : typed.replaceAll("[^0-9]", "");
         if (code.length() != 6) {
-            askCode(c, "✗ কোডটি ৬ সংখ্যার: আবার <b>✏️ কোড লিখুন</b><br>✗ The code has 6 digits",
-                    "আবার <b>✏️ কোড লিখুন</b> চাপুন।<br>Tap <b>✏️ Enter code</b> again.");
+            askCode(c, "✗ Code-টি ৬ সংখ্যার: আবার <b>✏️ Code লিখুন</b><br>✗ The code has 6 digits",
+                    "আবার <b>✏️ Code লিখুন</b> চাপুন।<br>Tap <b>✏️ Enter code</b> again.");
             return;
         }
         busy = true;
-        progress(c, "পেয়ার করা হচ্ছে… / Pairing…");
+        progress(c, "Pair করা হচ্ছে… / Pairing…");
         Work.later(new Runnable() {
             @Override public void run() {
                 try { runGrant(c, code); } finally { busy = false; }
@@ -172,7 +172,7 @@ final class SelfGrant {
                 return;                                   // the guide shows step 3 again
             }
             AdbWireless.pair(pairAt, code, keys, "PursuitGuard@" + Build.MODEL.replace(' ', '_'));
-            progress(c, "পেয়ার হয়েছে, চালু করা হচ্ছে… / Paired, finishing…");
+            progress(c, "Pair হয়েছে, চালু করা হচ্ছে… / Paired, finishing…");
 
             InetSocketAddress connectAt = AdbWireless.discover(c, AdbWireless.CONNECT_SERVICE, 15000);
             if (connectAt == null) throw new Exception("Wireless debugging connection not found");
@@ -184,8 +184,8 @@ final class SelfGrant {
         } catch (AdbWireless.WrongCodeException e) {
             codeAsked = false;
             shownStep = 0;
-            notify(c, base(c, "✗ কোড ভুল / Wrong code",
-                    "<b>Pair device with pairing code</b> আবার চাপুন, নতুন কোড দিয়ে চেষ্টা করুন।<br>"
+            notify(c, base(c, "✗ Code ভুল / Wrong code",
+                    "<b>Pair device with pairing code</b> আবার চাপুন, নতুন Code দিয়ে চেষ্টা করুন।<br>"
                     + "Tap <b>Pair device with pairing code</b> again and use the new code.").build());
             sleep(3000);
         } catch (Throwable t) {
@@ -194,7 +194,7 @@ final class SelfGrant {
             pairingAt = null;
             shownStep = 0;
             notify(c, base(c, "✗ হয়নি / Didn't work",
-                    "<b>Pair device with pairing code</b> আবার চাপুন, নতুন কোড দিন।<br>"
+                    "<b>Pair device with pairing code</b> আবার চাপুন, নতুন Code দিন।<br>"
                     + "Tap <b>Pair device with pairing code</b> again for a new code.").build());
             sleep(3000);
         }
@@ -206,7 +206,7 @@ final class SelfGrant {
         if (Prefs.armed(c)) GuardService.ensure(c);
         PendingIntent off = PendingIntent.getActivity(c, 79, wirelessDebuggingPage(c), PendingIntent.FLAG_IMMUTABLE);
         notify(c, base(c, "✓ অতিরিক্ত সুরক্ষা চালু / Extra protection is turned on",
-                "শেষ কাজ: <b>এখানে চাপুন</b> → <b>Wireless debugging</b> বন্ধ করুন। অনুমতি থেকে যাবে।<br>"
+                "শেষ কাজ: <b>এখানে চাপুন</b> → <b>Wireless debugging</b> বন্ধ করুন। Permission থেকে যাবে।<br>"
                 + "Last thing: tap <b>here</b> and switch Wireless debugging <b>off</b>. The permission stays.")
                 .setContentIntent(off)
                 .setAutoCancel(true)
@@ -232,11 +232,11 @@ final class SelfGrant {
      */
     private static void askCode(Context c, String titleHtml, String bodyHtml) {
         shownStep = 4;
-        RemoteInput input = new RemoteInput.Builder(KEY_CODE).setLabel("৬ সংখ্যার কোড / 6-digit code").build();
+        RemoteInput input = new RemoteInput.Builder(KEY_CODE).setLabel("৬ সংখ্যার Code / 6-digit code").build();
         PendingIntent reply = PendingIntent.getBroadcast(c, 77, new Intent(c, SelfGrantReceiver.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
         notify(c, base(c, titleHtml, bodyHtml)
-                .addAction(new Notification.Action.Builder(null, "✏️ কোড লিখুন / Enter code", reply).addRemoteInput(input).build())
+                .addAction(new Notification.Action.Builder(null, "✏️ Code লিখুন / Enter code", reply).addRemoteInput(input).build())
                 .setOngoing(true)
                 .build());
     }

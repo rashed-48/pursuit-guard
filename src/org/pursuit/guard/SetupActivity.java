@@ -52,72 +52,99 @@ public class SetupActivity extends Activity implements View.OnClickListener {
 
         // 0. consent
         LinearLayout c0 = card("নিজের ফোন / Your own phone",
-                "এই অ্যাপ শুধু নিজের ফোনে ইনস্টল করুন। অন্যের ফোনে গোপনে ইনস্টল করা বেআইনি।\n"
+                "এই App শুধু নিজের ফোনে Install করুন। অন্যের ফোনে গোপনে Install করা বেআইনি।\n"
                 + "Install only on your own phone. Installing it on someone else's phone without consent is illegal.");
         consent = new CheckBox(this);
         consent.setText("এটা আমার নিজের ফোন / This is my own phone");
         c0.addView(consent);
 
         // 1. permissions
-        LinearLayout c1 = card("১. অনুমতি / Permissions",
-                "SMS, লোকেশন, ক্যামেরা ও ফোনের অনুমতি দিন। প্রতিটি প্রশ্নে \"Allow\" চাপুন।\n"
-                + "Allow SMS, location, camera and phone. Tap \"Allow\" on each question.");
-        button(c1, "অনুমতি দিন / Allow", "perms");
-        restrictedHelp = text(c1, "⚠ Android যদি বলে \"Restricted setting\" বা অনুমতি দেয় না:\n"
-                + "১) নিচের বোতাম চাপুন  ২) উপরে ডানে ⋮ চাপুন  ৩) \"Allow restricted settings\" চাপুন  ৪) ফিরে এসে আবার \"Allow\" চাপুন।\n"
-                + "If Android says \"Restricted setting\": tap the button below, then ⋮ (top right) > Allow restricted settings, then come back and tap Allow again.",
+        LinearLayout c1 = card("১. Permissions",
+                "নিচের Button চাপলে কয়েকটি প্রশ্ন আসবে (SMS, Location, Camera, ফোন)। প্রতিটিতে \"Allow\" চাপুন।\n"
+                + "Location-এর প্রশ্নে \"While using the app\" চাপুন। \"সবসময়\" পরের ধাপে করবেন।\n"
+                + "Tap the button below. A few questions pop up (SMS, location, camera, phone): tap \"Allow\" on each.\n"
+                + "For location, tap \"While using the app\". \"All the time\" comes in the next step.");
+        button(c1, "Permission দিন / Allow", "perms");
+        restrictedHelp = text(c1, "⚠ কোনো প্রশ্ন না এলে, বা \"Restricted setting\" লেখা এলে:\n"
+                + "১) নিচের \"App info খুলুন\" চাপুন  ২) উপরে ডানে ⋮ চাপুন  ৩) \"Allow restricted settings\" চাপুন  "
+                + "৪) ফিরে এসে আবার \"Permission দিন\" চাপুন।\n"
+                + "If nothing pops up, or you see \"Restricted setting\": 1) tap \"Open App info\" below  2) tap ⋮ (top right)  "
+                + "3) tap \"Allow restricted settings\"  4) come back and tap \"Allow\" again.",
                 13, false, Color.rgb(160, 60, 0));
         restrictedHelp.setVisibility(View.GONE);
         button(c1, "App info খুলুন / Open App info", "appinfo");
         sPerms = status(c1);
 
         // 2. background location
-        LinearLayout c2 = card("২. সবসময় লোকেশন / Location all the time",
-                "পরের পাতায় \"Allow all the time\" (সবসময় অনুমতি দিন) বেছে নিন।\n"
-                + "On the next page choose \"Allow all the time\".");
-        button(c2, "সেট করুন / Set", "bg");
+        LinearLayout c2 = card("২. সবসময় Location / Location all the time",
+                "যাতে ফোন Lock থাকলেও, পকেটে থাকলেও App Location জানতে পারে। Button চাপলে একটা Page খুলবে: "
+                + "সেখানে \"Allow all the time\" বেছে নিন, \"Use precise location\" চালু রাখুন, তারপর Back (←) চেপে ফিরে আসুন।\n"
+                + "So the app can find the phone even when it's locked in a pocket. Tap the button: on the page that opens, "
+                + "choose \"Allow all the time\", keep \"Use precise location\" turned on, then press back (←).");
+        button(c2, "Page খুলুন / Open the page", "bg");
         sBg = status(c2);
-        text(c2, "লোকেশন সবসময় চালু রাখুন। বন্ধ থাকলে চুরি হলে ফোন খোঁজা যাবে না।\n"
-                + "Keep location switched on. If it's off, a stolen phone can't be located.", 13, false, GREY);
-        button(c2, "লোকেশন চালু করুন / Turn location on", "location");
+        text(c2, "ফোনের Location-ও চালু রাখুন। বন্ধ থাকলে চুরি হলে ফোন খোঁজা কঠিন।\n"
+                + "Also keep the phone's location turned on. If it's off, a stolen phone is hard to find.", 13, false, GREY);
+        button(c2, "Location চালু করুন / Turn location on", "location");
         sLocOn = status(c2);
 
         // 3. device admin
-        LinearLayout c3 = card("৩. সুরক্ষা অনুমতি / Device admin",
-                "ভুল PIN দিলে ছবি ও সতর্কবার্তা, আর চোর অ্যাপটি মুছতে পারবে না। \"Activate\" চাপুন।\n"
-                + "Wrong-PIN photos and alerts, and a thief can't uninstall the app. Tap \"Activate\".\n"
-                + "(\"Restricted\" দেখালে ধাপ ১-এর মতো App info > ⋮ > Allow restricted settings)");
+        LinearLayout c3 = card("৩. চোর যেন App মুছতে না পারে / Stop a thief deleting the app",
+                "কেউ ভুল PIN দিলে App তার ছবি তুলে আপনাকে জানাবে, আর চোর App-টি মুছতে পারবে না। "
+                + "Button চাপুন, পরের Page-এর নিচে \"Activate\" চাপুন।\n"
+                + "When someone enters a wrong PIN, the app photographs them and tells you, and a thief can't delete the app. "
+                + "Tap the button, then tap \"Activate\" at the bottom of the next page.\n"
+                + "(\"Restricted setting\" লেখা এলে / If it says \"Restricted setting\": App info → ⋮ → Allow restricted settings, as in step 1)");
         button(c3, "চালু করুন / Activate", "admin");
         sAdmin = status(c3);
 
         // 4. battery
-        LinearLayout c4 = card("৪. ব্যাটারি / Battery",
-                "অ্যাপ যেন কখনো বন্ধ না হয়: \"Allow\" চাপুন।\nSo the app is never put to sleep: tap \"Allow\".\n"
-                + "Samsung: Settings > Battery > Background usage limits > Never sleeping apps > Pursuit Guard যোগ করুন।");
-        button(c4, "অনুমতি দিন / Allow", "battery");
+        LinearLayout c4 = card("৪. Battery",
+                "যাতে Battery বাঁচাতে গিয়ে ফোন App-টি বন্ধ করে না দেয়। Button চাপুন, তারপর \"Allow\" চাপুন।\n"
+                + "So the phone never stops the app to save battery. Tap the button, then tap \"Allow\".");
+        button(c4, "Permission দিন / Allow", "battery");
         sBattery = status(c4);
+        if ("samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER)) {
+            text(c4, "Samsung ফোনে এটাও করুন: নিচের Button চাপুন → নিচে Scroll করে \"Background usage limits\" → "
+                    + "\"Never auto sleeping apps\" → উপরে + চাপুন → Pursuit Guard-এ Tick দিন → \"Add\"।\n"
+                    + "On Samsung also do this: tap the button below → scroll down to \"Background usage limits\" → "
+                    + "\"Never auto sleeping apps\" → tap + at the top → tick Pursuit Guard → \"Add\".", 13, false, GREY);
+            button(c4, "Battery Settings খুলুন / Open battery settings", "samsung_battery");
+        }
 
         // 5. full screen (photo over the lock screen)
-        LinearLayout c5 = card("৫. লক স্ক্রিনে ছবি / Photo over lock screen",
-                "চোরের ছবি তোলার জন্য দরকার। পরের পাতায় চালু করুন।\nNeeded to photograph the thief. Turn it on on the next page.");
+        LinearLayout c5 = card("৫. Lock অবস্থায় চোরের ছবি / Thief photo while locked",
+                "ফোন Lock থাকলেও চোরের ছবি তুলতে এটা লাগে। Button চাপুন, \"Full screen alerts\" Page-এ \"Allow permission\" Switch-টি "
+                + "চালু করুন, তারপর Back (←) চেপে ফিরে আসুন।\n"
+                + "Needed to photograph a thief while the phone is locked. Tap the button; on the \"Full screen alerts\" page "
+                + "turn on \"Allow permission\", then press back (←).");
         button(c5, "চালু করুন / Turn on", "full");
         sFull = status(c5);
 
         // 6. details
         LinearLayout c6 = card("৬. আপনার তথ্য / Your details",
-                "বিশ্বস্ত নম্বর: পরিবারের কেউ, যার কাছে চুরির সতর্কবার্তা যাবে (এই ফোনের নম্বর নয়)।\n"
-                + "Trusted numbers: family members who receive the alerts (not this phone's own number).");
+                "পরিবারের নম্বর: চুরি হলে যাদের কাছে Alert আর Location SMS-এ যাবে। পরিবারের কারো নম্বর দিন, এই ফোনের নয়। "
+                + "একাধিক হলে কমা (,) দিয়ে লিখুন।\n"
+                + "Family numbers: the people who get the theft alerts and location by SMS. Use a family member's number, "
+                + "not this phone's. Separate several with commas.");
         owner = field(c6, "আপনার নাম / Your name", InputType.TYPE_CLASS_TEXT);
-        trusted = field(c6, "বিশ্বস্ত নম্বর / Trusted numbers (01XXXXXXXXX, ...)", InputType.TYPE_CLASS_PHONE);
-        button(c6, "কন্টাক্ট থেকে বাছুন / Pick from contacts", "contact");
-        code = field(c6, "গোপন কোড / Secret code", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-        text(c6, "গোপন কোড মনে রাখুন বা লিখে রাখুন। ফোন হারালে অন্য ফোন থেকে SMS পাঠাবেন: \"<কোড> LOST\"\n"
-                + "Remember or write down the code. If the phone is lost, SMS \"<code> LOST\" from any phone.", 13, false, GREY);
-        lostContact = field(c6, "হারালে স্ক্রিনে যে নম্বর দেখাবে / Number shown when lost", InputType.TYPE_CLASS_PHONE);
-        imei1 = field(c6, "IMEI 1", InputType.TYPE_CLASS_NUMBER);
-        imei2 = field(c6, "IMEI 2", InputType.TYPE_CLASS_NUMBER);
+        trusted = field(c6, "পরিবারের নম্বর / Family numbers (01XXXXXXXXX, ...)", InputType.TYPE_CLASS_PHONE);
+        button(c6, "Contact থেকে বাছুন / Pick from contacts", "contact");
+        code = field(c6, "Secret code", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        text(c6, "ফোন হারালে অন্য যেকোনো ফোন থেকে এই Code দিয়ে SMS পাঠাবেন, যেমন \"<Code> LOST\"। একটা Code বানিয়ে দেওয়া আছে, "
+                + "চাইলে বদলাতে পারেন। Code-টি লিখে রাখুন আর পরিবারকে জানান।\n"
+                + "If the phone is lost, you send this code by SMS from any other phone, e.g. \"<code> LOST\". "
+                + "One is already filled in; you can change it. Write it down and tell your family.", 13, false, GREY);
+        lostContact = field(c6, "হারালে Screen-এ যে নম্বর দেখাবে / Number shown when lost", InputType.TYPE_CLASS_PHONE);
+        text(c6, "যে ফোনটি খুঁজে পাবে সে এই নম্বরে ফোন করবে। খালি রাখলে প্রথম পরিবারের নম্বরটি দেখাবে।\n"
+                + "Whoever finds the phone will call this number. Leave it empty to use the first family number.", 13, false, GREY);
+        imei1 = field(c6, "IMEI 1 (Optional)", InputType.TYPE_CLASS_NUMBER);
+        imei2 = field(c6, "IMEI 2 (Optional)", InputType.TYPE_CLASS_NUMBER);
         button(c6, "IMEI দেখুন (*#06#) / Show my IMEI", "imei");
-        text(c6, "IMEI না দেখালে কল বাটন চাপুন। পুলিশ রিপোর্টে লাগবে।\nIf it doesn't show, press call. Needed for the police report.", 13, false, GREY);
+        text(c6, "Button চাপলে Dialer খুলবে; কিছু না দেখালে Call Button চাপুন। দুটি ১৫ অঙ্কের নম্বর দেখাবে, সেগুলো উপরে লিখুন। "
+                + "থানায় GD করতে লাগবে।\n"
+                + "The dialer opens; if nothing shows, press call. You'll see two 15-digit numbers: type them above. "
+                + "Needed to file a police GD.", 13, false, GREY);
 
         // 7. finish
         LinearLayout c7 = card("৭. সুরক্ষা চালু / Turn on protection", "");
@@ -127,24 +154,24 @@ public class SetupActivity extends Activity implements View.OnClickListener {
         doneText.setVisibility(View.GONE);
 
         // ---- optional ----
-        text(root, "\nআরও সুরক্ষা (ঐচ্ছিক) / More protection (optional)", 20, true, Color.BLACK);
+        text(root, "\nআরও সুরক্ষা (Optional) / More protection (optional)", 20, true, Color.BLACK);
 
         if ("samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER)) {
-            LinearLayout s1 = card("Samsung: লক স্ক্রিন থেকে বন্ধ করা আটকান / Block switching things off while locked",
-                    "চোর যেন লক স্ক্রিন থেকেই লোকেশন, মোবাইল ডেটা বা এয়ারপ্লেন মোড বদলাতে না পারে।\n"
+            LinearLayout s1 = card("Samsung: Lock screen থেকে বন্ধ করা আটকান / Block switching things off while locked",
+                    "চোর যেন Lock screen থেকেই Location, Mobile data বা Airplane mode বদলাতে না পারে।\n"
                     + "So a thief can't switch off location or mobile data, or turn on airplane mode, from the lock screen.\n\n"
-                    + "পরের পাতায় / On the next page: Secure lock settings → PIN দিন → \"Lock network and security\" চালু করুন। "
+                    + "পরের Page-এ / On the next page: Secure lock settings → PIN দিন → \"Lock network and security\" চালু করুন। "
                     + "সাথে \"Require authentication to power off\" থাকলে সেটাও চালু করুন।");
-            button(s1, "সেটিংস খুলুন / Open settings", "samsung");
-            text(s1, "(এটা অ্যাপ নিজে দেখতে পারে না, নিজে চালু করে নিন / The app can't check this, so turn it on yourself)", 12, false, GREY);
+            button(s1, "Settings খুলুন / Open settings", "samsung");
+            text(s1, "(এটা App নিজে দেখতে পারে না, নিজে চালু করে নিন / The app can't check this, so turn it on yourself)", 12, false, GREY);
         }
 
         LinearLayout x = card("অতিরিক্ত সুরক্ষা / Extra protection",
-                "চালু করলে: লোকেশন কেউ বন্ধ করলে অ্যাপ নিজেই আবার চালু করবে, হারানো মোডে ব্যাটারি সেভার, আর চোরের আরও পরিষ্কার ছবি SMS-এ।\n"
+                "চালু করলে: Location কেউ বন্ধ করলে App নিজেই আবার চালু করবে, Lost mode-এ Battery saver, আর চোরের আরও পরিষ্কার ছবি SMS-এ।\n"
                 + "Adds: location is switched back on automatically, battery saver in lost mode, and clearer thief photos by SMS.\n\n"
-                + "একবারই করতে হয়, ৩-৫ মিনিট, Wi-Fi চালু রাখুন। \"শুরু করুন\" চাপলে অ্যাপ সঠিক পাতা খুলে দেবে আর "
-                + "প্রতিটি ধাপ উপরে বার্তা হিসেবে দেখাবে।\n"
-                + "কোড দেখালে উপরে বার্তা আসবে → \"✏️ কোড লিখুন\" চাপুন → কোড লিখে ➤ চাপুন। (বার্তার লেখায় নয়, বোতামে চাপুন।)\n\n"
+                + "একবারই করতে হয়, ৩-৫ মিনিট, Wi-Fi চালু রাখুন। \"শুরু করুন\" চাপলে App সঠিক Page খুলে দেবে আর "
+                + "প্রতিটি ধাপ উপরে Notification হিসেবে দেখাবে।\n"
+                + "Code দেখালে উপরে Notification আসবে → \"✏️ Code লিখুন\" চাপুন → Code লিখে ➤ চাপুন। (Notification-এর লেখায় নয়, Button-এ চাপুন।)\n\n"
                 + "One time only, 3-5 minutes, keep Wi-Fi on. Tap Start: the app opens the right page and pops up each step. "
                 + "When the code shows, a message pops up → tap \"✏️ Enter code\" → type it → press ➤.");
         button(x, "শুরু করুন / Start", "extra");
@@ -180,7 +207,11 @@ public class SetupActivity extends Activity implements View.OnClickListener {
                     && !shouldShowRequestPermissionRationale(permissions[i])) blocked = true;
         }
         if (blocked) {
-            toast("Permissions চাপুন → প্রতিটিতে Allow দিন / Tap Permissions → allow each one");
+            // Sideloaded (Facebook) installs: SMS is "restricted" and greyed out until the ⋮ menu unlocks it.
+            if (requestCode == REQ_PERMS && !Arming.smsAllowed(this))
+                toast("উপরে ডানে ⋮ → \"Allow restricted settings\", তারপর Permissions → প্রতিটিতে Allow দিন / "
+                        + "Tap ⋮ (top right) → \"Allow restricted settings\", then Permissions → allow each one");
+            else toast("Permissions চাপুন → প্রতিটিতে Allow দিন / Tap Permissions → allow each one");
             open(Arming.appInfoIntent(this));
         }
         refresh();
@@ -226,7 +257,7 @@ public class SetupActivity extends Activity implements View.OnClickListener {
         mark(sBattery, Arming.battery(this));
         mark(sFull, Arming.fullScreen(this));
         boolean locOn = getSystemService(android.location.LocationManager.class).isLocationEnabled();
-        sLocOn.setText(locOn ? "✓ লোকেশন চালু করা আছে / Location is turned on" : "✗ লোকেশন বন্ধ করা আছে / Location is turned off");
+        sLocOn.setText(locOn ? "✓ Location চালু করা আছে / Location is turned on" : "✗ Location বন্ধ করা আছে / Location is turned off");
         sLocOn.setTextColor(locOn ? GREEN : Color.rgb(190, 30, 30));
         mark(sExtra, LostMode.canWriteSecure(this));
     }
@@ -244,15 +275,15 @@ public class SetupActivity extends Activity implements View.OnClickListener {
         if (!Arming.fullScreen(this)) missing.append("\n• ধাপ ৫ / step 5 (photo)");
         doneText.setText("✓ সুরক্ষা চালু হয়েছে! / Protection is turned on!\n\n"
                 + "ফোন হারালে যেকোনো ফোন থেকে এই নম্বরে SMS পাঠান / If lost, SMS your number from any phone:\n"
-                + "   " + k + " LOST     (হারানো মোড / lost mode)\n"
-                + "   " + k + " LOCATE   (লোকেশন / location)\n"
+                + "   " + k + " LOST     (Lost mode / lost mode)\n"
+                + "   " + k + " LOCATE   (Location / location)\n"
                 + "   " + k + " FOUND    (পাওয়া গেছে / found)\n\n"
-                + "এই কোড লিখে রাখুন এবং পরিবারকে জানান। / Write this code down and tell your family."
+                + "এই Code লিখে রাখুন এবং পরিবারকে জানান। / Write this code down and tell your family."
                 + (missing.length() > 0 ? "\n\nএখনও বাকি / Still to do (recommended):" + missing : ""));
         doneText.setVisibility(View.VISIBLE);
         if (finished) return;            // buttons below are added once
         finished = true;
-        Button home = button((LinearLayout) doneText.getParent(), "পরীক্ষা SMS পাঠান / Send a test SMS", "test");
+        Button home = button((LinearLayout) doneText.getParent(), "Test SMS পাঠান / Send a test SMS", "test");
         button((LinearLayout) home.getParent(), "শেষ / Done", "done");
         toast("✓ Protection is turned on");
     }
@@ -284,6 +315,9 @@ public class SetupActivity extends Activity implements View.OnClickListener {
                 try { startActivity(Arming.batteryIntent(this)); }
                 catch (Exception e) { open(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
                 break;
+            case "samsung_battery":
+                open(new Intent().setClassName("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"));
+                break;
             case "full":
                 if (already(Arming.fullScreen(this), "আগেই চালু করা আছে / Already turned on")) break;
                 open(Arming.fullScreenIntent(this));
@@ -295,7 +329,7 @@ public class SetupActivity extends Activity implements View.OnClickListener {
                 break;
             case "imei":
                 try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode("*#06#")))); }
-                catch (Exception e) { toast("ডায়ালারে *#06# লিখুন / Dial *#06#"); }
+                catch (Exception e) { toast("Dialer-এ *#06# লিখুন / Dial *#06#"); }
                 break;
             case "finish":
                 finishSetup();
@@ -309,7 +343,7 @@ public class SetupActivity extends Activity implements View.OnClickListener {
             }
             case "location":
                 if (already(getSystemService(android.location.LocationManager.class).isLocationEnabled(),
-                        "লোকেশন আগেই চালু করা আছে / Location is already turned on")) break;
+                        "Location আগেই চালু করা আছে / Location is already turned on")) break;
                 open(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
                 break;
             case "samsung":
@@ -398,5 +432,17 @@ public class SetupActivity extends Activity implements View.OnClickListener {
 
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
-    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
+    /**
+     * Messages here are written "Bangla / English". Android 12+ cuts a toast after two lines, so show only the
+     * chosen language (keeping a leading ✓ on both halves).
+     */
+    private void toast(String s) {
+        int i = s.indexOf(" / ");
+        if (i > 0) {
+            String bn = s.substring(0, i), en = s.substring(i + 3);
+            if (bn.startsWith("✓ ") && !en.startsWith("✓")) en = "✓ " + en;
+            s = L.t(this, bn, en);
+        }
+        Toast.makeText(this, s, Toast.LENGTH_LONG).show();
+    }
 }

@@ -17,24 +17,25 @@ public class LostHelpActivity extends Activity {
         super.onResume();
         LinearLayout col = Ui.screen(this, L.t(this, "ফোন হারালে কী করবেন", "If your phone is lost"), true);
         String code = Prefs.code(this);
-        if (code.isEmpty()) code = L.t(this, "<আপনার-কোড>", "<your-code>");
+        if (code.isEmpty()) code = L.t(this, "<আপনার-Code>", "<your-code>");
 
         LinearLayout c1 = Ui.card(col);
         Ui.h2(c1, L.t(this, "১. অন্য যেকোনো ফোন থেকে SMS পাঠান", "1. Send an SMS from any other phone"));
         Ui.note(c1, L.t(this, "আপনার হারানো ফোনের নম্বরে পাঠান:", "Send it to your lost phone's number:"));
         command(c1, code + " LOST", L.t(this,
-                "হারানো মোড: ফোন জোরে বাজবে, স্ক্রিনে আপনার নম্বর দেখাবে, যে ফোন ধরবে তার ছবি আপনার কাছে আসবে।",
+                "Lost mode: ফোন জোরে বাজবে, Screen-এ আপনার নম্বর দেখাবে, যে ফোন ধরবে তার ছবি আপনার কাছে আসবে।",
                 "Lost mode: the phone rings loudly, shows your number, and sends you photos of whoever handles it."));
-        command(c1, code + " LOCATE", L.t(this, "ফোন কোথায় আছে, ম্যাপ লিংকসহ উত্তর আসবে।", "You get a reply with a map link."));
+        Ui.note(c1, "📸 " + PhotoSms.costInfo(this)).setPadding(0, Ui.dp(this, 8), 0, 0);
+        command(c1, code + " LOCATE", L.t(this, "ফোন কোথায় আছে, Map Link-সহ উত্তর আসবে।", "You get a reply with a map link."));
 
         LinearLayout c2 = Ui.card(col);
-        Ui.h2(c2, L.t(this, "আরও কমান্ড", "More commands"));
-        command(c2, code + " RING", L.t(this, "১ মিনিট জোরে বাজবে (সাইলেন্টেও)", "Rings loudly for 1 minute, even on silent"));
-        command(c2, code + " TRACK 10", L.t(this, "প্রতি ১০ মিনিটে লোকেশন", "Location every 10 minutes"));
-        command(c2, code + " REPORT", L.t(this, "পুলিশের জন্য রিপোর্ট (PDF, Telegram-এ)", "Police report (PDF, to Telegram)"));
+        Ui.h2(c2, L.t(this, "আরও Command", "More commands"));
+        command(c2, code + " RING", L.t(this, "১ মিনিট জোরে বাজবে (Silent-এও)", "Rings loudly for 1 minute, even on silent"));
+        command(c2, code + " TRACK 10", L.t(this, "প্রতি ১০ মিনিটে Location", "Location every 10 minutes"));
+        command(c2, code + " REPORT", L.t(this, "Police-এর জন্য Report (PDF, Telegram-এ)", "Police report (PDF, to Telegram)"));
         command(c2, code + " FOUND", L.t(this, "ফোন পাওয়া গেলে সব বন্ধ", "Found it: turns everything off"));
         if (Telegram.configured(this)) {
-            Ui.note(c2, L.t(this, "Telegram-এ সিম ছাড়াও কাজ করে: /lost /locate /ring /found /report",
+            Ui.note(c2, L.t(this, "Telegram-এ SIM ছাড়াও কাজ করে: /lost /locate /ring /found /report",
                     "In Telegram (works without a SIM): /lost /locate /ring /found /report")).setPadding(0, Ui.dp(this, 12), 0, 0);
         }
 
@@ -43,17 +44,16 @@ public class LostHelpActivity extends Activity {
         Ui.body(c3, L.t(this, "• থানায় GD করুন (IMEI লাগবে)", "• File a GD at the police station (needs the IMEI)"));
         String imei = Prefs.get(this).getString("imei1", "");
         if (!imei.isEmpty()) command(c3, imei, L.t(this, "আপনার IMEI", "Your IMEI"));
-        Ui.body(c3, L.t(this, "• অপারেটরে ফোন করে সিম বন্ধ করুন (GP 121, Robi 121, Banglalink 121, Teletalk 121)",
+        Ui.body(c3, L.t(this, "• Operator-এ ফোন করে SIM বন্ধ করুন (GP 121, Robi 121, Banglalink 121, Teletalk 121)",
                 "• Call your operator to block the SIM (GP 121, Robi 121, Banglalink 121, Teletalk 121)")).setPadding(0, Ui.dp(this, 12), 0, 0);
         Ui.body(c3, L.t(this, "• bKash/Nagad/ব্যাংকে জানান", "• Tell bKash/Nagad/your bank")).setPadding(0, Ui.dp(this, 8), 0, 0);
-        link(c3, L.t(this, "IMEI ব্লক করুন: neir.btrc.gov.bd", "Block the IMEI: neir.btrc.gov.bd"), "https://neir.btrc.gov.bd");
-        link(c3, L.t(this, "Google দিয়ে লক করুন: android.com/lock", "Lock it with Google: android.com/lock"), "https://www.google.com/android/find");
+        link(c3, L.t(this, "IMEI Block করুন: neir.btrc.gov.bd", "Block the IMEI: neir.btrc.gov.bd"), "https://neir.btrc.gov.bd");
+        link(c3, L.t(this, "Google দিয়ে Lock করুন: android.com/lock", "Lock it with Google: android.com/lock"), "https://www.google.com/android/find");
 
         LinearLayout c4 = Ui.card(col);
         Ui.h2(c4, L.t(this, "ছবি SMS দেখবেন কীভাবে", "How to see a photo SMS"));
-        Ui.body(c4, L.t(this, "লম্বা SMS-টি (শুরু data:image…) পুরোটা কপি করে Chrome-এর ঠিকানা বারে পেস্ট করুন।",
-                "Copy the whole long SMS (it starts with data:image…) and paste it into Chrome's address bar."));
-    }
+        Ui.body(c4, L.t(this, "লম্বা SMS-টি (শুরু data:image…) পুরোটা Copy করে Chrome-এর ঠিকানা বারে Paste করুন।",
+                "Copy the whole long SMS (it starts with data:image…) and paste it into Chrome's address bar."));    }
 
     /** A command in a large monospace box with a Copy button. */
     private void command(LinearLayout parent, final String cmd, String what) {
@@ -66,7 +66,7 @@ public class LostHelpActivity extends Activity {
         box.setLayoutParams(lp);
         TextView t = Ui.text(box, cmd, 21, true, Ui.ink(this));
         t.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        Ui.note(box, what + "   ·   " + L.t(this, "চাপলে কপি হবে", "tap to copy"));
+        Ui.note(box, what + "   ·   " + L.t(this, "চাপলে Copy হবে", "tap to copy"));
         box.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { Ui.copy(LostHelpActivity.this, cmd); }
         });

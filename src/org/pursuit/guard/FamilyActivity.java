@@ -20,35 +20,35 @@ public class FamilyActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        LinearLayout col = Ui.screen(this, L.t(this, "পরিবার ও গোপন কোড", "Family & secret code"), true);
+        LinearLayout col = Ui.screen(this, L.t(this, "পরিবার ও Secret code", "Family & secret code"), true);
 
         LinearLayout c1 = Ui.card(col);
-        Ui.h2(c1, L.t(this, "কারা সতর্কবার্তা পাবেন", "Who gets the alerts"));
+        Ui.h2(c1, L.t(this, "কারা Alert পাবেন", "Who gets the alerts"));
         Ui.note(c1, L.t(this, "পরিবারের ১-৩ জনের নম্বর। এই ফোনের নিজের নম্বর দেবেন না।",
                 "1 to 3 family numbers. Not this phone's own number."));
-        trusted = Ui.input(c1, L.t(this, "বিশ্বস্ত নম্বর", "Trusted numbers"), InputType.TYPE_CLASS_PHONE);
+        trusted = Ui.input(c1, L.t(this, "পরিবারের নম্বর", "Family numbers"), InputType.TYPE_CLASS_PHONE);
         trusted.setHint("01XXXXXXXXX, 01XXXXXXXXX");
-        Ui.button(c1, L.t(this, "+ কন্টাক্ট থেকে যোগ করুন", "+ Add from contacts"), false, new View.OnClickListener() {
+        Ui.button(c1, L.t(this, "+ Contact থেকে যোগ করুন", "+ Add from contacts"), false, new View.OnClickListener() {
             public void onClick(View v) {
                 try {
                     startActivityForResult(new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI), REQ_CONTACT);
                 } catch (Exception e) { Ui.toast(FamilyActivity.this, "Contacts app not found"); }
             } });
-        lostContact = Ui.input(c1, L.t(this, "হারালে স্ক্রিনে যে নম্বর দেখাবে", "Number shown on screen when lost"), InputType.TYPE_CLASS_PHONE);
-        owner = Ui.input(c1, L.t(this, "আপনার নাম (সতর্কবার্তায় দেখাবে)", "Your name (shown in alerts)"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        lostContact = Ui.input(c1, L.t(this, "হারালে Screen-এ যে নম্বর দেখাবে", "Number shown on screen when lost"), InputType.TYPE_CLASS_PHONE);
+        owner = Ui.input(c1, L.t(this, "আপনার নাম (Alert-এ দেখাবে)", "Your name (shown in alerts)"), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
 
         LinearLayout c2 = Ui.card(col);
-        Ui.h2(c2, L.t(this, "গোপন কোড", "Secret code"));
-        Ui.note(c2, L.t(this, "ফোন হারালে অন্য ফোন থেকে এই কোড দিয়ে SMS পাঠাবেন। কাগজে লিখে রাখুন, পরিবারকে জানান।",
+        Ui.h2(c2, L.t(this, "Secret code", "Secret code"));
+        Ui.note(c2, L.t(this, "ফোন হারালে অন্য ফোন থেকে এই Code দিয়ে SMS পাঠাবেন। কাগজে লিখে রাখুন, পরিবারকে জানান।",
                 "You'll text this code from another phone if yours is lost. Write it down and tell your family."));
-        code = Ui.input(c2, L.t(this, "কোড (অক্ষর + সংখ্যা)", "Code (letters + numbers)"),
+        code = Ui.input(c2, L.t(this, "Code (অক্ষর + সংখ্যা)", "Code (letters + numbers)"),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-        Ui.button(c2, L.t(this, "নতুন কোড বানিয়ে দিন", "Suggest a new code"), false, new View.OnClickListener() {
+        Ui.button(c2, L.t(this, "নতুন Code বানিয়ে দিন", "Suggest a new code"), false, new View.OnClickListener() {
             public void onClick(View v) { code.setText(Arming.suggestCode()); } });
 
         LinearLayout c3 = Ui.card(col);
         Ui.h2(c3, "IMEI");
-        Ui.note(c3, L.t(this, "পুলিশ রিপোর্ট আর IMEI ব্লক করতে লাগবে।", "Needed for the police report and to block the phone."));
+        Ui.note(c3, L.t(this, "Police Report আর IMEI Block করতে লাগবে।", "Needed for the police report and to block the phone."));
         imei1 = Ui.input(c3, "IMEI 1", InputType.TYPE_CLASS_NUMBER);
         imei2 = Ui.input(c3, "IMEI 2", InputType.TYPE_CLASS_NUMBER);
         Ui.button(c3, L.t(this, "আমার IMEI দেখান (*#06#)", "Show my IMEI (*#06#)"), false, new View.OnClickListener() {
@@ -56,7 +56,7 @@ public class FamilyActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode("*#06#")))); } catch (Exception ignored) {}
             } });
 
-        Ui.button(col, L.t(this, "সেভ করুন", "Save"), true, new View.OnClickListener() {
+        Ui.button(col, L.t(this, "Save করুন", "Save"), true, new View.OnClickListener() {
             public void onClick(View v) { save(); } });
 
         owner.setText(Prefs.owner(this));
@@ -79,7 +79,7 @@ public class FamilyActivity extends Activity {
                 @Override public void done(boolean ok, String info) { Prefs.log(FamilyActivity.this, "Voice: " + info); }
             });
         }
-        Ui.toast(this, L.t(this, "✓ সেভ হয়েছে", "✓ Saved"));
+        Ui.toast(this, L.t(this, "✓ Save হয়েছে", "✓ Saved"));
         finish();
     }
 

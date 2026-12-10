@@ -35,11 +35,11 @@ final class LocationWarning {
         }
         PendingIntent fix = PendingIntent.getActivity(c, 89,
                 new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS), PendingIntent.FLAG_IMMUTABLE);
-        String text = L.t(c, "চুরি হলে ফোনের লোকেশন পাওয়া যাবে না। চালু করতে এখানে চাপুন।",
+        String text = L.t(c, "চুরি হলে ফোনের Location পাওয়া যাবে না। চালু করতে এখানে চাপুন।",
                 "If the phone is stolen it can't be located. Tap to turn location on.");
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .setContentTitle(L.t(c, "লোকেশন বন্ধ করা আছে", "Location is turned off"))
+                .setContentTitle(L.t(c, "Location বন্ধ করা আছে", "Location is turned off"))
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(fix)

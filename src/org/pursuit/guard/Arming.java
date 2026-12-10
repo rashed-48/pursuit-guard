@@ -53,7 +53,7 @@ final class Arming {
         return new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                 .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, new ComponentName(c, AdminReceiver.class))
                 .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                        "ভুল PIN দিলে সতর্কবার্তা পাঠায় এবং চোর অ্যাপটি মুছতে পারে না।\n"
+                        "ভুল PIN দিলে Alert পাঠায় এবং চোর App-টি মুছতে পারে না।\n"
                         + "Alerts your contacts after wrong PIN attempts, and stops a thief uninstalling Pursuit Guard.");
     }
 
@@ -85,11 +85,11 @@ final class Arming {
     static String arm(Context c, String owner, String trusted, String code, String lostContact, String imei1, String imei2) {
         trusted = trusted == null ? "" : trusted.trim();
         code = code == null ? "" : code.trim();
-        if (trusted.isEmpty()) return L.t(c, "অন্তত একটি বিশ্বস্ত নম্বর দিন", "Add at least one trusted number");
-        if (!validCode(code)) return L.t(c, "কোড: অন্তত ৬টি অক্ষর, কোনো স্পেস নয়, অন্তত একটি ইংরেজি অক্ষর",
+        if (trusted.isEmpty()) return L.t(c, "অন্তত একটি পরিবারের নম্বর দিন", "Add at least one family number");
+        if (!validCode(code)) return L.t(c, "Code: অন্তত ৬টি অক্ষর, কোনো Space নয়, অন্তত একটি ইংরেজি অক্ষর",
                 "Code: at least 6 characters, no spaces, at least one letter");
         if (!granted(c, Manifest.permission.READ_PHONE_STATE) || !smsAllowed(c)) {
-            return L.t(c, "আগে সেটআপে অনুমতিগুলো দিন", "Allow the permissions in the setup first");
+            return L.t(c, "আগে Setup-এ Permission-গুলো দিন", "Allow the permissions in the setup first");
         }
         Prefs.get(c).edit()
                 .putString("owner", owner == null ? "" : owner.trim())
@@ -104,7 +104,7 @@ final class Arming {
             try { Settings.Global.putInt(c.getContentResolver(), "sms_outgoing_check_max_count", 300); } catch (Exception ignored) {}
         }
         int sims = SimWatcher.baseline(c);
-        if (sims == 0) return L.t(c, "কোনো সক্রিয় সিম পাওয়া যায়নি। সিম ঢুকিয়ে আবার চেষ্টা করুন।", "No active SIM found. Insert your SIM and try again.");
+        if (sims == 0) return L.t(c, "কোনো সক্রিয় SIM পাওয়া যায়নি। SIM ঢুকিয়ে আবার চেষ্টা করুন।", "No active SIM found. Insert your SIM and try again.");
         Prefs.get(c).edit().putBoolean("armed", true).putBoolean("setup_done", true).apply();
         Jobs.schedulePeriodic(c);
         GuardService.ensure(c);

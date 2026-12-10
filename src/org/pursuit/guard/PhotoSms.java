@@ -95,6 +95,43 @@ final class PhotoSms {
 
     static int parts(String data) { return (data.length() + 152) / 153; }
 
+    /** Typical SMS for one photo at the current quality (the picture itself), plus the note SMS sent before it. */
+    static final int[] PHOTO_PARTS = {9, 20, 32};
+    static final int NOTE_PARTS = 2;
+
+    static int smsPerPhoto(Context c) { return PHOTO_PARTS[level(c)] + NOTE_PARTS; }
+
+    /**
+     * Plain-language cost, shown wherever photo SMS is mentioned: SMS per photo, the most a lost mode can use,
+     * and who receives them. SMS are paid from this phone's balance.
+     */
+    static String costInfo(Context c) {
+        int per = smsPerPhoto(c), max = maxPerLost(c), people = limited(c) ? 1 : 2;
+        String s = L.t(c,
+                "খরচ: প্রতিটি ছবিতে প্রায় " + n(c, per) + "টি SMS (ছবি " + n(c, PHOTO_PARTS[level(c)]) + " + Note " + n(c, NOTE_PARTS)
+                        + "), এই ফোনের Balance থেকে। Lost mode-এ সর্বোচ্চ " + n(c, max) + "টি ছবি যায়, মানে প্রতি জনের কাছে সর্বোচ্চ প্রায় "
+                        + n(c, per * max) + "টি SMS। যায়: যে নম্বর থেকে LOST পাঠানো হয়েছে আর আপনার প্রথম পারিবারিক নম্বরে"
+                        + (people == 1 ? " (শুধু ১ জনকে)।" : " (সর্বোচ্চ ২ জন)।"),
+                "Cost: about " + per + " SMS per photo (" + PHOTO_PARTS[level(c)] + " for the photo + " + NOTE_PARTS
+                        + " for a note), from this phone's balance. Lost mode sends at most " + max + " photos: up to about "
+                        + (per * max) + " SMS for each person. They go to the number that sent LOST and your first family number"
+                        + (people == 1 ? " (only 1 person)." : " (up to 2 people)."));
+        if (limited(c)) {
+            s += L.t(c, " অতিরিক্ত সুরক্ষা ছাড়া: শুধু Small quality, প্রতি ২০ মিনিটে ১টি ছবি।",
+                    " Without Extra protection: Small only, 1 photo every 20 minutes.");
+        }
+        return s;
+    }
+
+    /** Number in the app's language (Bangla digits in Bangla). */
+    static String n(Context c, int v) {
+        String s = String.valueOf(v);
+        if (!L.bn(c)) return s;
+        StringBuilder b = new StringBuilder();
+        for (char ch : s.toCharArray()) b.append(ch >= '0' && ch <= '9' ? (char) ('০' + (ch - '0')) : ch);
+        return b.toString();
+    }
+
     /** Whoever sent LOST, plus your first trusted contact if that's someone else. */
     static List<String> recipients(Context c) {
         List<String> out = new ArrayList<>();

@@ -26,6 +26,7 @@ final class Commands {
         switch (cmd) {
             case "LOCATE": {
                 Prefs.markSuspicious(c);
+                locationOnNow(c);
                 locate(c, from, sub, tg);
                 return tg ? "Getting location (up to ~40 s)..." : null;
             }
@@ -40,6 +41,7 @@ final class Commands {
                     try { min = Integer.parseInt(arg.trim()); } catch (NumberFormatException ignored) {}
                 }
                 min = Math.max(5, Math.min(60, min));
+                locationOnNow(c);
                 TrackAlarmReceiver.start(c, from, sub, 12, min, true, tg);
                 return "Tracking every " + min + " min (12 reports).";
             }
@@ -48,6 +50,7 @@ final class Commands {
                 return "Tracking stopped.";
             case "LOST":
                 LostMode.enter(c, from, sub);
+                locationOnNow(c);
                 locate(c, from, sub, tg);
                 TrackAlarmReceiver.start(c, from, sub, 8, 15, false, tg);
                 return tg ? "LOST MODE TURNED ON: alarm ringing, lost screen + face photos active." : null;
@@ -65,6 +68,27 @@ final class Commands {
                 return HELP;
         }
         return tg ? "Unknown command. " + HELP : null;
+    }
+
+    /**
+     * A location request from the owner always switches location on straight away, whatever the "keep location"
+     * setting (needs Extra protection). The fix then has the most time to arrive, and the background location
+     * refresh starts collecting too. Off the caller's thread: switching on waits up to ~3 s.
+     */
+    private static void locationOnNow(final Context c) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                LocationManager lm = c.getSystemService(LocationManager.class);
+                if (lm == null || lm.isLocationEnabled()) return;
+                if (!LostMode.canWriteSecure(c)) {
+                    Prefs.log(c, "Location is turned off and Extra protection isn't set up - using last known location");
+                    return;
+                }
+                Prefs.log(c, "Location request: turning location on");
+                Reporter.ensureLocationOn(c);
+                LocationWarning.update(c);
+            }
+        }, "location-on").start();
     }
 
     private static void locate(Context c, String from, int sub, boolean tg) {
