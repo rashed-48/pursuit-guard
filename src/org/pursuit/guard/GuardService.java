@@ -148,6 +148,7 @@ public class GuardService extends Service {
             @Override public void run() {
                 enforceLocation(GuardService.this);
                 LocationWarning.update(GuardService.this);
+                TheftProtection.autoOnce(GuardService.this);
             }
         }, "location-on").start();
 

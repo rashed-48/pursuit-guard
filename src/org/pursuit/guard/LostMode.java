@@ -49,6 +49,7 @@ final class LostMode {
         Prefs.log(c, "Lost mode turned on" + (by != null ? " (by " + by + ")" : " (automatic: foreign SIM)") + (alarm ? "" : ", silent"));
         Evidence.add(c, "Lost mode turned on", by != null ? "by command from " + by : "automatic: foreign SIM inserted");
         batterySaver(c, true);
+        TheftProtection.turnOn(c, "lost mode");     // a thief cutting the internet now locks the screen
         GuardService.ensure(c);
         GuardService.refreshNotification(c);
         if (alarm) Jobs.run(c, Jobs.task("lost_alarm"), 0);

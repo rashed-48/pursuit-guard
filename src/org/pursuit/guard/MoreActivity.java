@@ -34,15 +34,17 @@ public class MoreActivity extends Activity {
         Ui.h2(x, L.t(this, "💪 অতিরিক্ত সুরক্ষা", "💪 Extra protection"));
         boolean on = LostMode.canWriteSecure(this);
         Ui.chip(x, on ? L.t(this, "✓ চালু করা আছে", "✓ Turned on") : L.t(this, "বন্ধ করা আছে", "Turned off"), on ? Ui.GOOD : Ui.muted(this));
-        Ui.note(x, L.t(this, "চোর Location বন্ধ করলেও App আবার চালু করে দেবে, Lost mode-এ Battery saver, আর SMS-এ আরও পরিষ্কার ছবি। "
+        Ui.note(x, L.t(this, "চোর Location বন্ধ করলেও App আবার চালু করে দেবে, Google Theft protection নিজেই চালু হবে, Lost mode-এ Battery saver, আর SMS-এ আরও পরিষ্কার ছবি। "
                         + "একবারই করতে হয়, Wi-Fi লাগবে। App নিজেই সঠিক Page খুলে দেবে; Code দেখালে উপরের Notification-এর \"✏️ Code লিখুন\" চাপবেন।",
-                "Switches location back on if a thief turns it off, battery saver in lost mode, and clearer photo SMS. "
+                "Switches location back on if a thief turns it off, turns on Google Theft protection for you, battery saver in lost mode, and clearer photo SMS. "
                         + "One time only, needs Wi-Fi. The app opens each page; when the code shows, tap \"✏️ Enter code\" in the message at the top."))
                 .setPadding(0, Ui.dp(this, 8), 0, 0);
         if (!on) {
             Ui.button(x, L.t(this, "শুরু করুন", "Start"), true, new View.OnClickListener() {
                 public void onClick(View v) { SelfGrant.start(MoreActivity.this); } });
         }
+
+        if (TheftProtection.supported(this)) theftCard(col);
 
         // photo sms size + keep location + voice
         LinearLayout opt = Ui.card(col);
@@ -145,6 +147,43 @@ public class MoreActivity extends Activity {
                 + L.t(this, "Tower Map-এর তথ্য © OpenCelliD (CC BY-SA 4.0)। শুধু নিজের ফোনে ব্যবহার করুন।",
                 "Tower map data © OpenCelliD contributors (CC BY-SA 4.0). Use only on your own phone."))
                 .setPadding(0, Ui.dp(this, 20), 0, 0);
+    }
+
+    /** Google's built-in screen lock on snatch / internet cut. With Extra protection one tap (or nothing) turns it on. */
+    private void theftCard(LinearLayout col) {
+        LinearLayout t = Ui.card(col);
+        Ui.h2(t, L.t(this, "🛡 Google Theft protection", "🛡 Google Theft protection"));
+        final boolean on = TheftProtection.isOn(this);
+        Ui.chip(t, on ? L.t(this, "✓ চালু করা আছে", "✓ Turned on") : L.t(this, "বন্ধ করা আছে", "Turned off"), on ? Ui.GOOD : Ui.muted(this));
+        Ui.note(t, L.t(this, "কেউ ফোন ছিনিয়ে দৌড় দিলে, বা Internet বন্ধ করে দিলে, ফোন নিজে থেকে Lock হয়ে যাবে।",
+                "If someone snatches the phone and runs, or cuts its internet, the screen locks by itself."))
+                .setPadding(0, Ui.dp(this, 8), 0, 0);
+        if (!TheftProtection.hasScreenLock(this)) {
+            Ui.note(t, L.t(this, "⚠ আগে ফোনে Screen lock (PIN বা Pattern) দিন, নাহলে এটা কিছুই Lock করতে পারবে না।",
+                    "⚠ Set a screen lock (PIN or pattern) first, otherwise there is nothing to lock."))
+                    .setPadding(0, Ui.dp(this, 8), 0, 0);
+        }
+        if (on) return;
+        final boolean auto = LostMode.canWriteSecure(this);
+        if (!auto) {
+            Ui.note(t, L.t(this, "নিচের Button চাপুন, তারপর \"Theft detection lock\" আর \"Offline device lock\" চালু করুন।",
+                    "Tap the button, then turn on \"Theft detection lock\" and \"Offline device lock\"."))
+                    .setPadding(0, Ui.dp(this, 8), 0, 0);
+        }
+        Ui.button(t, auto ? L.t(this, "চালু করুন", "Turn it on") : L.t(this, "Settings খুলুন", "Open settings"), true,
+                new View.OnClickListener() {
+                    public void onClick(View v) {
+                        if (auto && TheftProtection.turnOn(MoreActivity.this, "More settings")) {
+                            Ui.toast(MoreActivity.this, L.t(MoreActivity.this, "✓ Theft protection চালু করা হয়েছে", "✓ Theft protection turned on"));
+                            build();
+                            return;
+                        }
+                        try { startActivity(TheftProtection.page()); }
+                        catch (Exception e) {
+                            try { startActivity(TheftProtection.pageFallback()); } catch (Exception ignored) {}
+                        }
+                    }
+                });
     }
 
     /**

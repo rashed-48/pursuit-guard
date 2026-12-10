@@ -203,6 +203,7 @@ final class SelfGrant {
     private static void finished(Context c) {
         guiding = false;
         Prefs.log(c, "Extra protection granted via Wireless debugging");
+        TheftProtection.autoOnce(c);
         if (Prefs.armed(c)) GuardService.ensure(c);
         PendingIntent off = PendingIntent.getActivity(c, 79, wirelessDebuggingPage(c), PendingIntent.FLAG_IMMUTABLE);
         notify(c, base(c, "✓ অতিরিক্ত সুরক্ষা চালু / Extra protection is turned on",
