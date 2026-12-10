@@ -79,7 +79,7 @@ final class EvidencePdf {
             int photos = 0;
             for (Evidence.Entry e : all) {
                 boolean sign = e.title.startsWith("NEW SIM") || e.title.contains("WRONG UNLOCK") || e.title.contains("FORCE-RESTARTED")
-                        || e.title.startsWith("Lost mode ON") || e.title.contains("SHUTTING DOWN") || e.title.contains("REMOVED");
+                        || e.title.startsWith("Lost mode ON") || e.title.startsWith("Lost mode turned on") || e.title.contains("SHUTTING DOWN") || e.title.contains("REMOVED");
                 if (sign && firstSign == null) firstSign = e;
                 if (e.title.startsWith("NEW SIM")) sims.add(TS.format(new Date(e.time)) + ": " + e.title.replace("NEW SIM inserted: ", ""));
                 if (e.title.startsWith("Face photo")) photos++;

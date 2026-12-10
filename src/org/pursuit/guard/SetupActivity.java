@@ -172,7 +172,28 @@ public class SetupActivity extends Activity implements View.OnClickListener {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         if (requestCode == REQ_PERMS && !Arming.smsAllowed(this)) restrictedHelp.setVisibility(View.VISIBLE);
+        // Android stops asking after "Don't allow" twice (and never asks for restricted ones): the request then fails
+        // silently and the button would seem dead. Send the user to the app's own page to allow it there.
+        boolean blocked = false;
+        for (int i = 0; i < permissions.length && i < results.length; i++) {
+            if (results[i] != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    && !shouldShowRequestPermissionRationale(permissions[i])) blocked = true;
+        }
+        if (blocked) {
+            toast("Permissions চাপুন → প্রতিটিতে Allow দিন / Tap Permissions → allow each one");
+            open(Arming.appInfoIntent(this));
+        }
         refresh();
+    }
+
+    /** "Allow" for something that's already allowed: Android shows nothing, so say so instead of looking dead. */
+    private boolean already(boolean done, String what) {
+        if (done) toast("✓ " + what);
+        return done;
+    }
+
+    private void open(Intent i) {
+        try { startActivity(i); } catch (Exception e) { startActivity(Arming.appInfoIntent(this)); }
     }
 
     @Override
@@ -205,7 +226,7 @@ public class SetupActivity extends Activity implements View.OnClickListener {
         mark(sBattery, Arming.battery(this));
         mark(sFull, Arming.fullScreen(this));
         boolean locOn = getSystemService(android.location.LocationManager.class).isLocationEnabled();
-        sLocOn.setText(locOn ? "✓ লোকেশন চালু / Location is on" : "✗ লোকেশন বন্ধ / Location is off");
+        sLocOn.setText(locOn ? "✓ লোকেশন চালু করা আছে / Location is turned on" : "✗ লোকেশন বন্ধ করা আছে / Location is turned off");
         sLocOn.setTextColor(locOn ? GREEN : Color.rgb(190, 30, 30));
         mark(sExtra, LostMode.canWriteSecure(this));
     }
@@ -221,7 +242,7 @@ public class SetupActivity extends Activity implements View.OnClickListener {
         if (!Arming.admin(this)) missing.append("\n• ধাপ ৩ / step 3 (wrong-PIN photos)");
         if (!Arming.battery(this)) missing.append("\n• ধাপ ৪ / step 4 (battery)");
         if (!Arming.fullScreen(this)) missing.append("\n• ধাপ ৫ / step 5 (photo)");
-        doneText.setText("✓ সুরক্ষা চালু হয়েছে! / Protection is ON!\n\n"
+        doneText.setText("✓ সুরক্ষা চালু হয়েছে! / Protection is turned on!\n\n"
                 + "ফোন হারালে যেকোনো ফোন থেকে এই নম্বরে SMS পাঠান / If lost, SMS your number from any phone:\n"
                 + "   " + k + " LOST     (হারানো মোড / lost mode)\n"
                 + "   " + k + " LOCATE   (লোকেশন / location)\n"
@@ -233,7 +254,7 @@ public class SetupActivity extends Activity implements View.OnClickListener {
         finished = true;
         Button home = button((LinearLayout) doneText.getParent(), "পরীক্ষা SMS পাঠান / Send a test SMS", "test");
         button((LinearLayout) home.getParent(), "শেষ / Done", "done");
-        toast("✓ Protection is ON");
+        toast("✓ Protection is turned on");
     }
 
     /** One click handler for every button, by action name (lambdas don't compile against android.jar here). */
@@ -242,23 +263,30 @@ public class SetupActivity extends Activity implements View.OnClickListener {
         String action = String.valueOf(v.getTag());
         switch (action) {
             case "perms":
-                if (checkConsent()) requestPermissions(Arming.PERMS, REQ_PERMS);
+                if (!checkConsent()) break;
+                if (already(Arming.permissions(this), "আগেই দেওয়া আছে / Already allowed")) break;
+                requestPermissions(Arming.PERMS, REQ_PERMS);
                 break;
             case "appinfo":
-                startActivity(Arming.appInfoIntent(this));
+                open(Arming.appInfoIntent(this));
                 break;
             case "bg":
                 if (!Arming.granted(this, Manifest.permission.ACCESS_FINE_LOCATION)) { toast("আগে ধাপ ১ করুন / Do step 1 first"); return; }
+                if (already(Arming.backgroundLocation(this), "আগেই দেওয়া আছে / Already allowed")) break;
                 requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, REQ_BG);
                 break;
             case "admin":
-                startActivity(Arming.adminIntent(this));
+                if (already(Arming.admin(this), "আগেই চালু করা আছে / Already turned on")) break;
+                open(Arming.adminIntent(this));
                 break;
             case "battery":
-                startActivity(Arming.batteryIntent(this));
+                if (already(Arming.battery(this), "আগেই দেওয়া আছে / Already allowed")) break;
+                try { startActivity(Arming.batteryIntent(this)); }
+                catch (Exception e) { open(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
                 break;
             case "full":
-                startActivity(Arming.fullScreenIntent(this));
+                if (already(Arming.fullScreen(this), "আগেই চালু করা আছে / Already turned on")) break;
+                open(Arming.fullScreenIntent(this));
                 break;
             case "contact":
                 try {
@@ -280,7 +308,9 @@ public class SetupActivity extends Activity implements View.OnClickListener {
                 break;
             }
             case "location":
-                startActivity(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                if (already(getSystemService(android.location.LocationManager.class).isLocationEnabled(),
+                        "লোকেশন আগেই চালু করা আছে / Location is already turned on")) break;
+                open(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
                 break;
             case "samsung":
                 try {

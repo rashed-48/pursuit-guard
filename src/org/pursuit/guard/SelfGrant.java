@@ -102,7 +102,7 @@ final class SelfGrant {
                 if (busy) { sleep(1000); continue; }
                 if (LostMode.canWriteSecure(c)) { finished(c); return; }
                 if (!developerOptionsOn(c)) {
-                    step(c, 1, "ধাপ ১/৩: <b>Build number</b>-এ ৭ বার চাপুন",
+                    step(c, 1, "ধাপ ১/৩: <b>Build number</b>-এ ৭ বার চাপুন<br>Step 1 of 3: tap <b>Build number</b> 7 times",
                             "<b>Software information</b> → <b>Build number</b>-এ দ্রুত ৭ বার চাপুন, যতক্ষণ না "
                             + "\"Developer mode has been turned on\" দেখায় (PIN চাইতে পারে)।<br>"
                             + "Step 1 of 3: open <b>Software information</b> and tap <b>Build number</b> 7 times.",
@@ -111,7 +111,7 @@ final class SelfGrant {
                     continue;
                 }
                 if (AdbWireless.discover(c, AdbWireless.CONNECT_SERVICE, 2500) == null) {
-                    step(c, 2, "ধাপ ২/৩: উপরের <b>সুইচটি চালু</b> করুন",
+                    step(c, 2, "ধাপ ২/৩: উপরের <b>সুইচটি চালু</b> করুন<br>Step 2 of 3: switch <b>Wireless debugging</b> on",
                             "<b>Wireless debugging</b>-এর সুইচ চালু করে <b>Allow</b> চাপুন। Wi-Fi চালু থাকতে হবে। "
                             + "(এই পাতা না খুললে এখানে চাপুন)<br>"
                             + "Step 2 of 3: switch <b>Wireless debugging</b> on at the top, then <b>Allow</b>.",
@@ -121,7 +121,7 @@ final class SelfGrant {
                 InetSocketAddress pair = AdbWireless.discover(c, AdbWireless.PAIRING_SERVICE, 3000);
                 if (pair == null) {
                     codeAsked = false;
-                    step(c, 3, "ধাপ ৩/৩: <b>Pair device with pairing code</b> চাপুন",
+                    step(c, 3, "ধাপ ৩/৩: <b>Pair device with pairing code</b> চাপুন<br>Step 3 of 3: tap <b>Pair device with pairing code</b>",
                             "সুইচের নিচের <b>Pair device with pairing code</b> চাপুন। কোড দেখালে আমি একটা বার্তা পাঠাব, "
                             + "সেখানেই কোড লিখবেন।<br>Step 3 of 3: tap <b>Pair device with pairing code</b>. When the code "
                             + "shows, a message pops up here to type it in.",
@@ -131,7 +131,7 @@ final class SelfGrant {
                 pairingAt = pair;
                 if (!codeAsked) {
                     codeAsked = true;
-                    askCode(c, "👉 এখানে <b>✏️ কোড লিখুন</b> চাপুন",
+                    askCode(c, "👉 এখানে <b>✏️ কোড লিখুন</b> চাপুন<br>👉 Tap <b>✏️ Enter code</b> here",
                             "স্ক্রিনের ৬ সংখ্যার কোডটি এখানেই লিখে <b>➤</b> চাপুন। কোডের উইন্ডো খোলা থাকবে।<br>"
                             + "Tap <b>✏️ Enter code</b> below, type the 6 digits from the screen, press <b>➤</b>.");
                 }
@@ -148,7 +148,8 @@ final class SelfGrant {
     static void onCode(final Context c, String typed) {
         final String code = typed == null ? "" : typed.replaceAll("[^0-9]", "");
         if (code.length() != 6) {
-            askCode(c, "✗ কোডটি ৬ সংখ্যার: আবার <b>✏️ কোড লিখুন</b>", "The code has 6 digits. Tap <b>✏️ Enter code</b> again.");
+            askCode(c, "✗ কোডটি ৬ সংখ্যার: আবার <b>✏️ কোড লিখুন</b><br>✗ The code has 6 digits",
+                    "আবার <b>✏️ কোড লিখুন</b> চাপুন।<br>Tap <b>✏️ Enter code</b> again.");
             return;
         }
         busy = true;
@@ -204,7 +205,7 @@ final class SelfGrant {
         Prefs.log(c, "Extra protection granted via Wireless debugging");
         if (Prefs.armed(c)) GuardService.ensure(c);
         PendingIntent off = PendingIntent.getActivity(c, 79, wirelessDebuggingPage(c), PendingIntent.FLAG_IMMUTABLE);
-        notify(c, base(c, "✓ অতিরিক্ত সুরক্ষা চালু / Extra protection is ON",
+        notify(c, base(c, "✓ অতিরিক্ত সুরক্ষা চালু / Extra protection is turned on",
                 "শেষ কাজ: <b>এখানে চাপুন</b> → <b>Wireless debugging</b> বন্ধ করুন। অনুমতি থেকে যাবে।<br>"
                 + "Last thing: tap <b>here</b> and switch Wireless debugging <b>off</b>. The permission stays.")
                 .setContentIntent(off)
@@ -254,13 +255,23 @@ final class SelfGrant {
         }
         Notification.Builder b = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_lock_lock)
-                .setContentTitle(Html.fromHtml(titleHtml, Html.FROM_HTML_MODE_LEGACY))
+                .setContentTitle(Html.fromHtml(pick(c, titleHtml), Html.FROM_HTML_MODE_LEGACY))
                 .setCategory(Notification.CATEGORY_RECOMMENDATION);
         if (!bodyHtml.isEmpty()) {
-            CharSequence text = Html.fromHtml(bodyHtml, Html.FROM_HTML_MODE_LEGACY);
+            CharSequence text = Html.fromHtml(pick(c, bodyHtml), Html.FROM_HTML_MODE_LEGACY);
             b.setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text));
         }
         return b;
+    }
+
+    /**
+     * Texts here are written "Bangla<br>English" or "Bangla / English": show only the phone's language.
+     * (Split on " / " with spaces, so "ধাপ ১/৩" stays intact.)
+     */
+    static String pick(Context c, String s) {
+        String[] parts = s.contains("<br>") ? s.split("<br>", 2) : s.contains(" / ") ? s.split(" / ", 2) : new String[]{s};
+        if (parts.length < 2) return s;
+        return (L.bn(c) ? parts[0] : parts[1]).trim();
     }
 
     private static void notify(Context c, Notification n) {

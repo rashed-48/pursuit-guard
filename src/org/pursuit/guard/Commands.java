@@ -50,10 +50,10 @@ final class Commands {
                 LostMode.enter(c, from, sub);
                 locate(c, from, sub, tg);
                 TrackAlarmReceiver.start(c, from, sub, 8, 15, false, tg);
-                return tg ? "LOST MODE ON: alarm ringing, lost screen + face photos active." : null;
+                return tg ? "LOST MODE TURNED ON: alarm ringing, lost screen + face photos active." : null;
             case "FOUND":
                 LostMode.exit(c);
-                return "Lost mode OFF. Battery saver restored, tracking stopped.";
+                return "Lost mode turned off. Battery saver restored, tracking stopped.";
             case "REPORT":
                 Jobs.run(c, Jobs.task("report"), 0);
                 return "Building the evidence pack (PDF). It will arrive on Telegram"
@@ -77,9 +77,9 @@ final class Commands {
 
     static String status(Context c) {
         LocationManager lm = c.getSystemService(LocationManager.class);
-        return (LostMode.isLost(c) ? "LOST MODE ON" : "Normal mode")
+        return (LostMode.isLost(c) ? "LOST MODE IS TURNED ON" : "Normal mode")
                 + ", battery " + Reporter.battery(c) + "%"
-                + ", location " + (lm != null && lm.isLocationEnabled() ? "on" : "off")
+                + ", location " + (lm != null && lm.isLocationEnabled() ? "turned on" : "turned off")
                 + ", SIM: " + SimWatcher.describe(c)
                 + ", SMS waiting: " + SmsQueue.pending(c);
     }

@@ -52,8 +52,14 @@
             </intent-filter>
         </activity>
 
-        <!-- First-run setup wizard (Bangla + English) -->
+        <!-- First-run setup wizard -->
         <activity android:name=".SetupActivity" android:exported="false" />
+
+        <!-- Home tiles -->
+        <activity android:name=".LostHelpActivity" android:exported="false" />
+        <activity android:name=".TestActivity" android:exported="false" />
+        <activity android:name=".FamilyActivity" android:exported="false" />
+        <activity android:name=".MoreActivity" android:exported="false" />
 
         <!-- Shown over the lock screen for ~1.5 s to take the wrong-PIN photo -->
         <activity

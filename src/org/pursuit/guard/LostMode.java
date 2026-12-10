@@ -46,24 +46,25 @@ final class LostMode {
                 .putLong("last_photo_at", 0)
                 .apply();
         Prefs.markSuspicious(c);
-        Prefs.log(c, "LOST MODE ON" + (by != null ? " (by " + by + ")" : " (automatic: foreign SIM)") + (alarm ? "" : ", silent"));
-        Evidence.add(c, "Lost mode ON", by != null ? "by command from " + by : "automatic: foreign SIM inserted");
+        Prefs.log(c, "Lost mode turned on" + (by != null ? " (by " + by + ")" : " (automatic: foreign SIM)") + (alarm ? "" : ", silent"));
+        Evidence.add(c, "Lost mode turned on", by != null ? "by command from " + by : "automatic: foreign SIM inserted");
         batterySaver(c, true);
         GuardService.ensure(c);
         GuardService.refreshNotification(c);
         if (alarm) Jobs.run(c, Jobs.task("lost_alarm"), 0);
-        Telegram.queueText(c, "[PursuitGuard] LOST MODE ON" + (alarm ? " (alarm ringing)" : " (silent, foreign SIM)")
+        Telegram.queueText(c, "[PursuitGuard] LOST MODE TURNED ON" + (alarm ? " (alarm ringing)" : " (silent, foreign SIM)")
                 + ": lost screen on every wake, face photos by SMS + Telegram.");
     }
 
     static void exit(Context c) {
         Prefs.get(c).edit().putBoolean("lost", false).apply();
-        Evidence.add(c, "Lost mode OFF", "");
+        Prefs.clearSuspicious(c);                 // found it: alert mode ends too
+        Evidence.add(c, "Lost mode turned off", "");
         if (Prefs.get(c).getBoolean("we_set_low_power", false)) batterySaver(c, false);
         TrackAlarmReceiver.stop(c);
         GuardService.refreshNotification(c);
-        Prefs.log(c, "Lost mode OFF");
-        Telegram.queueText(c, "[PursuitGuard] Lost mode OFF.");
+        Prefs.log(c, "Lost mode turned off");
+        Telegram.queueText(c, "[PursuitGuard] Lost mode turned off.");
     }
 
     static boolean canWriteSecure(Context c) {
@@ -79,7 +80,7 @@ final class LostMode {
         try {
             Settings.Global.putInt(c.getContentResolver(), "low_power", on ? 1 : 0);
             Prefs.get(c).edit().putBoolean("we_set_low_power", on).apply();
-            Prefs.log(c, "Battery saver " + (on ? "ON" : "OFF"));
+            Prefs.log(c, "Battery saver " + (on ? "turned on" : "turned off"));
             return true;
         } catch (Exception e) {
             Prefs.log(c, "Battery saver failed: " + e.getMessage());

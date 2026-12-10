@@ -36,7 +36,19 @@ final class Prefs {
 
     /** "Alert mode" for 24 h after any theft sign: low-battery warnings then also go out by SMS. */
     static void markSuspicious(Context c) {
-        get(c).edit().putLong("suspicious_until", System.currentTimeMillis() + 24 * 3600_000L).apply();
+        long now = System.currentTimeMillis();
+        get(c).edit().putLong("suspicious_until", now + 24 * 3600_000L).putLong("suspicious_at", now).apply();
+    }
+
+    /** When the latest theft sign happened (older versions only stored the end time: 24 h before it). */
+    static long suspiciousSince(Context c) {
+        SharedPreferences p = get(c);
+        return p.getLong("suspicious_at", p.getLong("suspicious_until", 0) - 24 * 3600_000L);
+    }
+
+    /** "Found it": end alert mode as well as lost mode. */
+    static void clearSuspicious(Context c) {
+        get(c).edit().putLong("suspicious_until", 0).apply();
     }
 
     static boolean suspicious(Context c) {

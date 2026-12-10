@@ -124,8 +124,8 @@ public class GuardService extends Service {
                 new Intent(c, MainActivity.class), android.app.PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_lock_lock)
-                .setContentTitle("ফোন সুরক্ষিত / Phone protected")
-                .setContentText("Pursuit Guard is protecting this phone")
+                .setContentTitle(L.t(c, "ফোন সুরক্ষিত", "Phone protected"))
+                .setContentText(L.t(c, "Pursuit Guard এই ফোনটি পাহারা দিচ্ছে", "Pursuit Guard is protecting this phone"))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
@@ -146,7 +146,7 @@ public class GuardService extends Service {
         new Thread(poller, "telegram-commands").start();
         new Thread(new Runnable() {
             @Override public void run() {
-                if (shouldForceLocation(GuardService.this)) Reporter.ensureLocationOn(GuardService.this);
+                enforceLocation(GuardService.this);
                 LocationWarning.update(GuardService.this);
             }
         }, "location-on").start();
@@ -192,18 +192,47 @@ public class GuardService extends Service {
         }
     };
 
-    /** "Keep location always on" setting (default on), and always in lost / alert mode. */
-    static boolean shouldForceLocation(Context c) {
-        return Prefs.armed(c) && (Prefs.get(c).getBoolean("keep_location", true) || LostMode.isLost(c) || Prefs.suspicious(c));
+    /**
+     * Why location must be switched back on right now, or null if the owner's choice stands:
+     * the "Keep location always on" setting is ON, or lost mode is on, or a theft sign (alert mode) came AFTER the
+     * owner last switched location off on the unlocked phone, and the phone is locked. Alert mode alone must not
+     * override the owner: it also starts after the owner's own tests and commands.
+     */
+    static String forceLocationReason(Context c) {
+        if (!Prefs.armed(c)) return null;
+        if (Prefs.get(c).getBoolean("keep_location", true)) return "keep-location setting is on";
+        if (LostMode.isLost(c)) return "lost mode";
+        if (Prefs.suspicious(c) && locked(c)
+                && Prefs.suspiciousSince(c) > Prefs.get(c).getLong("owner_loc_off_at", 0)) return "theft alert, phone locked";
+        return null;
     }
 
-    /** Location switched off (by anyone): switch it straight back on. */
+    static boolean shouldForceLocation(Context c) { return forceLocationReason(c) != null; }
+
+    /** Switched off on the unlocked phone = the owner's own choice; remembered so alert mode doesn't undo it. */
+    static void noteOwnerLocationChoice(Context c) {
+        LocationManager lm = c.getSystemService(LocationManager.class);
+        if (lm != null && !lm.isLocationEnabled() && !locked(c)) {
+            Prefs.get(c).edit().putLong("owner_loc_off_at", System.currentTimeMillis()).apply();
+        }
+    }
+
+    static void enforceLocation(Context c) {
+        LocationManager lm = c.getSystemService(LocationManager.class);
+        if (lm == null || lm.isLocationEnabled()) return;
+        String why = forceLocationReason(c);
+        if (why == null) return;
+        Prefs.log(c, "Location was turned off - turning it back on (" + why + ")");
+        Reporter.ensureLocationOn(c);
+    }
+
+    /** Location switched off (by anyone): switch it straight back on if it must stay on. */
     private final BroadcastReceiver locationModeReceiver = new BroadcastReceiver() {
         @Override public void onReceive(final Context c, Intent i) {
             new Thread(new Runnable() {
                 @Override public void run() {
-                    LocationManager lm = c.getSystemService(LocationManager.class);
-                    if (lm != null && !lm.isLocationEnabled() && shouldForceLocation(c)) Reporter.ensureLocationOn(c);
+                    noteOwnerLocationChoice(c);
+                    enforceLocation(c);
                     LocationWarning.update(c);   // still off (no extra protection): warn the owner with a one-tap fix
                 }
             }, "location-on").start();

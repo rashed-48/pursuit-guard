@@ -58,7 +58,7 @@ final class Reporter {
             try { Thread.sleep(150); } catch (InterruptedException ignored) {}
         }
         boolean on = lm.isLocationEnabled();
-        Prefs.log(c, on ? "Location was OFF - switched it back on" : "Location was OFF - could not switch it on");
+        Prefs.log(c, on ? "Location was turned off - turned it back on" : "Location was turned off - could not turn it back on");
         return on;
     }
 

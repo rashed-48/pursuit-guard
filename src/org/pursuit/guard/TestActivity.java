@@ -1,0 +1,115 @@
+package org.pursuit.guard;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.location.Location;
+import android.os.Bundle;
+import android.os.PersistableBundle;
+import android.view.View;
+import android.widget.LinearLayout;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/** Try each feature safely: what it does in one line, one button. */
+public class TestActivity extends Activity {
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        LinearLayout col = Ui.screen(this, L.t(this, "পরীক্ষা করুন", "Test it"), true);
+        Ui.note(col, L.t(this, "ফোন চুরি হলে যা ঘটবে, এখানে নিরাপদে দেখে নিন।",
+                "See safely what will happen if your phone is stolen.")).setPadding(0, Ui.dp(this, 6), 0, 0);
+
+        test(col, "📩", L.t(this, "পরীক্ষা SMS", "Test SMS"),
+                L.t(this, "পরিবারের কাছে লোকেশনসহ একটি পরীক্ষা SMS যাবে (৪০ সেকেন্ড পর্যন্ত লাগতে পারে)।",
+                        "Your family gets a test SMS with the location (can take up to 40 seconds)."),
+                L.t(this, "পাঠান", "Send"), new Runnable() { public void run() {
+                    if (!Prefs.armed(TestActivity.this)) { Ui.toast(TestActivity.this, L.t(TestActivity.this, "আগে সেটআপ শেষ করুন", "Finish the setup first")); return; }
+                    PersistableBundle b = Jobs.task("alert");
+                    b.putString("reason", "TEST alert - please ignore");
+                    Jobs.run(TestActivity.this, b, 0);
+                    Ui.toast(TestActivity.this, L.t(TestActivity.this, "পাঠানো হচ্ছে…", "Sending…"));
+                } });
+
+        test(col, "🟨", L.t(this, "হারানো ফোনের স্ক্রিন", "Lost-phone screen"),
+                L.t(this, "চোর বা যে ফোন পাবে সে কী দেখবে।", "What a thief or finder will see."),
+                L.t(this, "দেখুন", "Show"), new Runnable() { public void run() {
+                    startActivity(new Intent(TestActivity.this, CaptureActivity.class).putExtra(CaptureActivity.EXTRA_PREVIEW, true));
+                } });
+
+        test(col, "🔊", L.t(this, "অ্যালার্ম", "Alarm"),
+                L.t(this, "৩০ সেকেন্ড জোরে কথা, ফ্ল্যাশ আর কাঁপুনি। সাবধান, খুব জোরে বাজে!",
+                        "30 seconds of loud voice, flashing light and vibration. Careful: it's very loud!"),
+                L.t(this, "বাজান", "Play"), new Runnable() { public void run() {
+                    Jobs.run(TestActivity.this, Jobs.task("lost_alarm"), 0);
+                } });
+
+        test(col, "📸", L.t(this, "চোরের ছবি", "Thief photo"),
+                L.t(this, "সামনের ক্যামেরা দিয়ে একটা ছবি তুলবে (Telegram যুক্ত থাকলে সেখানে যাবে)।",
+                        "Takes a front-camera photo (sent to Telegram if it's linked)."),
+                L.t(this, "ছবি তুলুন", "Take photo"), new Runnable() { public void run() {
+                    startActivity(new Intent(TestActivity.this, CaptureActivity.class));
+                } });
+
+        test(col, "🖼️", L.t(this, "SMS-এ ছবি", "Photo by SMS"),
+                L.t(this, "শেষ তোলা ছবিটি প্রথম বিশ্বস্ত নম্বরে SMS-এ যাবে।", "Sends the latest photo by SMS to your first trusted number."),
+                L.t(this, "পাঠান", "Send"), new Runnable() { public void run() { photoSms(); } });
+
+        test(col, "🗼", L.t(this, "ইন্টারনেট ছাড়া লোকেশন", "Location without internet"),
+                L.t(this, "মোবাইল টাওয়ার থেকে আনুমানিক লোকেশন বের করতে পারছে কিনা।", "Checks the approximate location from the mobile tower."),
+                L.t(this, "পরীক্ষা", "Check"), new Runnable() { public void run() { tower(); } });
+    }
+
+    private void test(LinearLayout col, String emoji, String title, String what, String action, final Runnable r) {
+        LinearLayout card = Ui.card(col);
+        Ui.h2(card, emoji + "  " + title);
+        Ui.note(card, what);
+        Ui.button(card, action, true, new View.OnClickListener() { public void onClick(View v) { r.run(); } });
+    }
+
+    private void photoSms() {
+        final File[] photos = CaptureActivity.photoDir(this).listFiles();
+        if (photos == null || photos.length == 0) {
+            Ui.toast(this, L.t(this, "আগে \"চোরের ছবি\" পরীক্ষা করুন", "Try \"Thief photo\" first"));
+            return;
+        }
+        Arrays.sort(photos);
+        final File newest = photos[photos.length - 1];
+        final List<String> t = Prefs.trusted(this);
+        if (t.isEmpty()) { Ui.toast(this, L.t(this, "আগে বিশ্বস্ত নম্বর দিন", "Add a trusted number first")); return; }
+        Ui.toast(this, L.t(this, "পাঠানো হচ্ছে…", "Sending…"));
+        new Thread(new Runnable() {
+            @Override public void run() {
+                String msg;
+                try {
+                    String data = PhotoSms.encode(TestActivity.this, newest);
+                    Reporter.sendSms(TestActivity.this, -1, t.get(0),
+                            "[PursuitGuard] TEST photo. Next SMS = the photo: copy it whole and paste into Chrome's address bar.");
+                    Reporter.sendSms(TestActivity.this, -1, t.get(0), data);
+                    msg = L.t(TestActivity.this, "পাঠানো হয়েছে (" + PhotoSms.parts(data) + " টি SMS অংশ)",
+                            "Sent (" + PhotoSms.parts(data) + " SMS parts)");
+                } catch (Exception e) {
+                    msg = "Failed: " + e.getMessage();
+                }
+                final String m = msg;
+                runOnUiThread(new Runnable() { public void run() { Ui.toast(TestActivity.this, m); } });
+            }
+        }).start();
+    }
+
+    private void tower() {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                Location t = CellDb.locate(TestActivity.this);
+                final String m = t == null
+                        ? L.t(TestActivity.this, "এই টাওয়ারটি ম্যাপে নেই (শহরের বাইরে এমন হয়)", "This tower isn't in the offline map (common outside cities)")
+                        : String.format(Locale.US, L.t(TestActivity.this, "পাওয়া গেছে ±%d মিটার: %.5f, %.5f", "Found ±%d m: %.5f, %.5f"),
+                                Math.round(t.getAccuracy()), t.getLatitude(), t.getLongitude());
+                runOnUiThread(new Runnable() { public void run() { Ui.toast(TestActivity.this, m); } });
+            }
+        }).start();
+    }
+}
