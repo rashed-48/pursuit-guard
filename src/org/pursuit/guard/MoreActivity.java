@@ -39,6 +39,8 @@ public class MoreActivity extends Activity {
                 "Switches location back on if a thief turns it off, turns on Google Theft protection for you, battery saver in lost mode, and clearer photo SMS. "
                         + "One time only, needs Wi-Fi (or another phone's hotspot, no internet needed). The app opens each page; when the code shows, tap \"✏️ Enter code\" in the message at the top."))
                 .setPadding(0, Ui.dp(this, 8), 0, 0);
+        Ui.boldIn(x, "Wi-Fi লাগবে (না থাকলে অন্য ফোনের Hotspot, Internet লাগবে না)",
+                "needs Wi-Fi (or another phone's hotspot, no internet needed)");
         if (!on) {
             Ui.button(x, L.t(this, "শুরু করুন", "Start"), true, new View.OnClickListener() {
                 public void onClick(View v) { SelfGrant.start(MoreActivity.this); } });

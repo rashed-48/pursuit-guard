@@ -151,6 +151,28 @@ final class Ui {
 
     static TextView body(ViewGroup p, String s) { return text(p, s, 17, false, ink(p.getContext())); }
 
+    /** Makes the given phrases bold wherever they appear in the texts inside {@code root} (e.g. a must-know hint). */
+    static void boldIn(android.view.View root, String... phrases) {
+        if (root instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) root;
+            for (int i = 0; i < g.getChildCount(); i++) boldIn(g.getChildAt(i), phrases);
+            return;
+        }
+        if (!(root instanceof TextView)) return;
+        TextView tv = (TextView) root;
+        CharSequence cs = tv.getText();
+        String s = cs.toString();
+        android.text.SpannableString sp = null;
+        for (String p : phrases) {
+            for (int at = s.indexOf(p); at >= 0; at = s.indexOf(p, at + p.length())) {
+                if (sp == null) sp = new android.text.SpannableString(cs);
+                sp.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), at, at + p.length(),
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
+        if (sp != null) tv.setText(sp);
+    }
+
     static TextView note(ViewGroup p, String s) {
         TextView t = text(p, s, 15, false, muted(p.getContext()));
         t.setPadding(0, dp(p.getContext(), 2), 0, dp(p.getContext(), 2));

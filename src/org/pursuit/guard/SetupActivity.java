@@ -174,6 +174,8 @@ public class SetupActivity extends Activity implements View.OnClickListener {
                 + "Code দেখালে উপরে Notification আসবে → \"✏️ Code লিখুন\" চাপুন → Code লিখে ➤ চাপুন। (Notification-এর লেখায় নয়, Button-এ চাপুন।)\n\n"
                 + "One time only, 3-5 minutes, keep Wi-Fi on (no Wi-Fi? connect to another phone's hotspot, no internet needed). Tap Start: the app opens the right page and pops up each step. "
                 + "When the code shows, a message pops up → tap \"✏️ Enter code\" → type it → press ➤.");
+        Ui.boldIn(x, "Wi-Fi চালু রাখুন (Wi-Fi না থাকলে অন্য ফোনের Hotspot-এ যুক্ত হোন, Internet লাগবে না)",
+                "keep Wi-Fi on (no Wi-Fi? connect to another phone's hotspot, no internet needed)");
         button(x, "শুরু করুন / Start", "extra");
         sExtra = status(x);
 

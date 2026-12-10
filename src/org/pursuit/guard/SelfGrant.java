@@ -129,17 +129,17 @@ final class SelfGrant {
                     // Wireless debugging refuses to switch on without a Wi-Fi network. No home Wi-Fi is common:
                     // another phone's hotspot works, and it needs no internet (pairing stays inside this phone).
                     step(c, 20, "Wi-Fi-এ যুক্ত হোন<br>Connect to Wi-Fi first",
-                            "Wireless debugging-এর জন্য যেকোনো Wi-Fi লাগবে। Wi-Fi না থাকলে অন্য কারো ফোনের <b>Hotspot</b>-এ যুক্ত হোন, "
-                            + "Internet লাগবে না (ওই ফোনের Mobile data বন্ধ থাকলেও চলবে)।<br>"
-                            + "Wireless debugging needs any Wi-Fi. No Wi-Fi? Connect to another phone's <b>hotspot</b>. "
-                            + "Internet isn't needed (its mobile data can even be off).",
+                            "Wireless debugging-এর জন্য <b>যেকোনো Wi-Fi লাগবে</b>। Wi-Fi না থাকলে <b>অন্য কারো ফোনের Hotspot-এ যুক্ত হোন</b>, "
+                            + "<b>Internet লাগবে না</b> (ওই ফোনের Mobile data বন্ধ থাকলেও চলবে)।<br>"
+                            + "Wireless debugging <b>needs any Wi-Fi</b>. No Wi-Fi? <b>Connect to another phone's hotspot</b>. "
+                            + "<b>Internet isn't needed</b> (its mobile data can even be off).",
                             new Intent(Settings.ACTION_WIFI_SETTINGS));
                     sleep(2000);
                     continue;
                 }
                 if (AdbWireless.discover(c, AdbWireless.CONNECT_SERVICE, 2500) == null) {
                     step(c, 2, "ধাপ ২/৩: উপরের <b>Switch-টি চালু</b> করুন<br>Step 2 of 3: switch <b>Wireless debugging</b> on",
-                            "<b>Wireless debugging</b>-এর Switch চালু করে <b>Allow</b> চাপুন। Wi-Fi চালু থাকতে হবে। "
+                            "<b>Wireless debugging</b>-এর Switch চালু করে <b>Allow</b> চাপুন। <b>Wi-Fi চালু থাকতে হবে</b>। "
                             + "(এই Page না খুললে এখানে চাপুন)<br>"
                             + "Step 2 of 3: switch <b>Wireless debugging</b> on at the top, then <b>Allow</b>.",
                             wirelessDebuggingPage(c));
