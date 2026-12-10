@@ -50,6 +50,7 @@ final class LostMode {
         Evidence.add(c, "Lost mode turned on", by != null ? "by command from " + by : "automatic: foreign SIM inserted");
         batterySaver(c, true);
         TheftProtection.turnOn(c, "lost mode");     // a thief cutting the internet now locks the screen
+        TheftProtection.netTurnOn(c, "lost mode");  // ...and can't turn on airplane mode from the lock screen
         GuardService.ensure(c);
         GuardService.refreshNotification(c);
         if (alarm) Jobs.run(c, Jobs.task("lost_alarm"), 0);

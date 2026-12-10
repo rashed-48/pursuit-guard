@@ -45,6 +45,7 @@ public class MoreActivity extends Activity {
         }
 
         if (TheftProtection.supported(this)) theftCard(col);
+        if (TheftProtection.netSupported(this)) netLockCard(col);
 
         // photo sms size + keep location + voice
         LinearLayout opt = Ui.card(col);
@@ -182,6 +183,36 @@ public class MoreActivity extends Activity {
                         catch (Exception e) {
                             try { startActivity(TheftProtection.pageFallback()); } catch (Exception ignored) {}
                         }
+                    }
+                });
+    }
+
+    /** Samsung only: airplane mode / mobile data can't be switched off from the lock screen without the PIN. */
+    private void netLockCard(LinearLayout col) {
+        LinearLayout t = Ui.card(col);
+        Ui.h2(t, L.t(this, "📶 Network Lock (Samsung)", "📶 Network lock (Samsung)"));
+        final boolean on = TheftProtection.netOn(this);
+        Ui.chip(t, on ? L.t(this, "✓ চালু করা আছে", "✓ Turned on") : L.t(this, "বন্ধ করা আছে", "Turned off"), on ? Ui.GOOD : Ui.muted(this));
+        Ui.note(t, L.t(this, "ফোন Lock থাকলে চোর Airplane mode চালু বা Mobile data বন্ধ করতে পারবে না, তাই ফোন আপনার কাছে Location পাঠাতে পারবে।",
+                "While the phone is locked, a thief can't turn on airplane mode or turn off mobile data, so the phone can still send you its location."))
+                .setPadding(0, Ui.dp(this, 8), 0, 0);
+        if (on) return;
+        final boolean auto = LostMode.canWriteSecure(this);
+        if (!auto) {
+            Ui.note(t, L.t(this, "নিচের Button চাপুন → \"Secure lock settings\" → \"Lock network and security\" চালু করুন।",
+                    "Tap the button → \"Secure lock settings\" → turn on \"Lock network and security\"."))
+                    .setPadding(0, Ui.dp(this, 8), 0, 0);
+        }
+        Ui.button(t, auto ? L.t(this, "চালু করুন", "Turn it on") : L.t(this, "Settings খুলুন", "Open settings"), true,
+                new View.OnClickListener() {
+                    public void onClick(View v) {
+                        if (auto && TheftProtection.netTurnOn(MoreActivity.this, "More settings")) {
+                            Ui.toast(MoreActivity.this, L.t(MoreActivity.this, "✓ Network Lock চালু করা হয়েছে", "✓ Network lock turned on"));
+                            build();
+                            return;
+                        }
+                        try { startActivity(TheftProtection.lockScreenPage()); }
+                        catch (Exception e) { try { startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS)); } catch (Exception ignored) {} }
                     }
                 });
     }

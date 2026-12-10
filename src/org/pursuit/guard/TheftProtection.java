@@ -62,10 +62,55 @@ final class TheftProtection {
 
     /** First time Extra protection is available: switch it on. Never again after that (the owner's choice wins). */
     static void autoOnce(Context c) {
+        netAutoOnce(c);
         if (Prefs.get(c).getBoolean("tp_auto_done", false)) return;
         if (!LostMode.canWriteSecure(c) || !supported(c)) return;
         turnOn(c, "set up automatically");
         Prefs.get(c).edit().putBoolean("tp_auto_done", true).apply();
+    }
+
+    // ---------- Samsung "Lock network and security" ----------
+    // Secure lock settings → Lock network and security: on a locked phone, airplane mode / mobile data / Wi-Fi can't be
+    // switched off from the quick panel without the PIN, so a thief can't simply cut the phone off the network.
+    // Stored as secure "lock_function_val" (found on a Galaxy A54 / One UI 8.5: 1 = on, 0 = off).
+
+    private static final String NET_KEY = "lock_function_val";
+
+    static boolean netSupported(Context c) {
+        try { return Settings.Secure.getString(c.getContentResolver(), NET_KEY) != null; }
+        catch (Exception e) { return false; }
+    }
+
+    static boolean netOn(Context c) {
+        try { return Settings.Secure.getInt(c.getContentResolver(), NET_KEY, 0) == 1; }
+        catch (Exception e) { return false; }
+    }
+
+    static boolean netTurnOn(Context c, String why) {
+        if (!netSupported(c) || !LostMode.canWriteSecure(c)) return false;
+        if (netOn(c)) return true;
+        try {
+            Settings.Secure.putInt(c.getContentResolver(), NET_KEY, 1);
+        } catch (Exception e) {
+            Prefs.log(c, "Couldn't turn on Lock network and security: " + e.getClass().getSimpleName());
+            return false;
+        }
+        boolean on = netOn(c);
+        if (on) Prefs.log(c, "Samsung Lock network and security turned on (" + why + ")");
+        return on;
+    }
+
+    /** Separate flag from Theft protection, so phones that already had that done still get this once. */
+    static void netAutoOnce(Context c) {
+        if (Prefs.get(c).getBoolean("netlock_auto_done", false)) return;
+        if (!LostMode.canWriteSecure(c) || !netSupported(c)) return;
+        netTurnOn(c, "set up automatically");
+        Prefs.get(c).edit().putBoolean("netlock_auto_done", true).apply();
+    }
+
+    /** Samsung's "Lock screen and AOD" page; "Secure lock settings" is on it. */
+    static Intent lockScreenPage() {
+        return new Intent("com.android.settings.LOCKSCREEN_SETTINGS");
     }
 
     /** Google's Theft protection page. */
