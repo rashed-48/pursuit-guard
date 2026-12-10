@@ -48,6 +48,16 @@ public class TestActivity extends Activity {
                     Jobs.run(TestActivity.this, Jobs.task("lost_alarm"), 0);
                 } });
 
+        test(col, "🔒", L.t(this, "Screen Lock (LOCK)", "Screen lock (LOCK)"),
+                L.t(this, "SMS-এ LOCK পাঠালে যা হবে: Screen সাথে সাথে Lock হবে। খুলতে আপনার PIN লাগবে।",
+                        "What LOCK by SMS does: the screen locks at once. Your PIN opens it."),
+                L.t(this, "Lock করুন", "Lock now"), new Runnable() { public void run() {
+                    if (!LostMode.lockScreen(TestActivity.this, "test")) {
+                        Ui.toast(TestActivity.this, L.t(TestActivity.this, "Permission নেই: Home Page-এ \"ঠিক করুন\" চাপুন",
+                                "Not allowed yet: tap \"Fix\" on the home screen"));
+                    }
+                } });
+
         test(col, "📸", L.t(this, "চোরের ছবি", "Thief photo"),
                 L.t(this, "সামনের Camera দিয়ে একটা ছবি তুলবে (Telegram Link করা থাকলে সেখানে যাবে)।",
                         "Takes a front-camera photo (sent to Telegram if it's linked)."),

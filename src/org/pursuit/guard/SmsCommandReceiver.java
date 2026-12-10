@@ -9,7 +9,7 @@ import android.telephony.SmsMessage;
 import android.telephony.SubscriptionManager;
 
 /**
- * "<code> LOCATE|RING|TRACK [min]|STOP|LOST|FOUND|REPORT|STATUS"
+ * "<code> LOCATE|LOCK|RING|TRACK [min]|STOP|LOST|FOUND|REPORT|STATUS"
  * Accepted from ANY number (so you can use a borrowed phone after a theft); the secret code is the key.
  */
 public class SmsCommandReceiver extends BroadcastReceiver {

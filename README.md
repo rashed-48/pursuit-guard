@@ -29,6 +29,7 @@ Send by SMS from **any** phone (`<code> COMMAND`) or to your Telegram bot (`/com
 | Command | Effect |
 |---|---|
 | `LOCATE` | Reply with location (GPS, else Wi-Fi/tower lookup, else offline tower map, plus last known) |
+| `LOCK` | Locks the screen at once (a thief holding it unlocked needs the PIN again). `LOST` also locks it |
 | `RING` | 60 s alarm at full volume, even on silent |
 | `TRACK 10` | Location every 10 min (12 times); `STOP` ends it |
 | `LOST` | Lost mode: 30 s spoken message + flashlight + vibration, battery saver on, a "this phone is lost - call ..." screen every time someone wakes the phone, face photos by SMS and Telegram |

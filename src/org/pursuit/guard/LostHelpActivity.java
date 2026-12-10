@@ -30,13 +30,15 @@ public class LostHelpActivity extends Activity {
 
         LinearLayout c2 = Ui.card(col);
         Ui.h2(c2, L.t(this, "আরও Command", "More commands"));
+        command(c2, code + " LOCK", L.t(this, "সাথে সাথে Screen Lock হবে। চোর খোলা ফোন হাতে পেলেও আবার PIN লাগবে।",
+                "Locks the screen at once. Even if a thief has it unlocked, the PIN is needed again."));
         command(c2, code + " RING", L.t(this, "১ মিনিট জোরে বাজবে (Silent-এও)", "Rings loudly for 1 minute, even on silent"));
         command(c2, code + " TRACK 10", L.t(this, "প্রতি ১০ মিনিটে Location", "Location every 10 minutes"));
         command(c2, code + " REPORT", L.t(this, "Police-এর জন্য Report (PDF, Telegram-এ)", "Police report (PDF, to Telegram)"));
         command(c2, code + " FOUND", L.t(this, "ফোন পাওয়া গেলে সব বন্ধ", "Found it: turns everything off"));
         if (Telegram.configured(this)) {
-            Ui.note(c2, L.t(this, "Telegram-এ SIM ছাড়াও কাজ করে: /lost /locate /ring /found /report",
-                    "In Telegram (works without a SIM): /lost /locate /ring /found /report")).setPadding(0, Ui.dp(this, 12), 0, 0);
+            Ui.note(c2, L.t(this, "Telegram-এ SIM ছাড়াও কাজ করে: /lost /locate /lock /ring /found /report",
+                    "In Telegram (works without a SIM): /lost /locate /lock /ring /found /report")).setPadding(0, Ui.dp(this, 12), 0, 0);
         }
 
         LinearLayout c3 = Ui.card(col);

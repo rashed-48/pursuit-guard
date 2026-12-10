@@ -68,6 +68,34 @@ final class LostMode {
         Telegram.queueText(c, "[PursuitGuard] Lost mode turned off.");
     }
 
+    /** Device admin is active and its policy includes locking the screen. */
+    static boolean canLock(Context c) {
+        try {
+            android.app.admin.DevicePolicyManager dpm = c.getSystemService(android.app.admin.DevicePolicyManager.class);
+            android.content.ComponentName admin = new android.content.ComponentName(c, AdminReceiver.class);
+            return dpm.isAdminActive(admin)
+                    && dpm.hasGrantedPolicy(admin, android.app.admin.DeviceAdminInfo.USES_POLICY_FORCE_LOCK);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Lock the screen right now (LOCK command, lost mode). A thief holding an unlocked phone is back to the PIN. */
+    static boolean lockScreen(Context c, String why) {
+        if (!canLock(c)) {
+            Prefs.log(c, "Couldn't lock the screen (" + why + "): screen-lock permission not given");
+            return false;
+        }
+        try {
+            c.getSystemService(android.app.admin.DevicePolicyManager.class).lockNow();
+            Prefs.log(c, "Screen locked (" + why + ")");
+            return true;
+        } catch (Exception e) {
+            Prefs.log(c, "Couldn't lock the screen (" + why + "): " + e.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     static boolean canWriteSecure(Context c) {
         return c.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED;
     }

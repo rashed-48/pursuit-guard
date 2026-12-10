@@ -37,7 +37,12 @@ final class Arming {
 
     static boolean backgroundLocation(Context c) { return granted(c, Manifest.permission.ACCESS_BACKGROUND_LOCATION); }
 
+    /** Active AND allowed to lock the screen (older installs activated it before the LOCK command existed). */
     static boolean admin(Context c) {
+        return adminActive(c) && LostMode.canLock(c);
+    }
+
+    static boolean adminActive(Context c) {
         return c.getSystemService(DevicePolicyManager.class).isAdminActive(new ComponentName(c, AdminReceiver.class));
     }
 
@@ -53,8 +58,9 @@ final class Arming {
         return new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                 .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, new ComponentName(c, AdminReceiver.class))
                 .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                        "ভুল PIN দিলে Alert পাঠায় এবং চোর App-টি মুছতে পারে না।\n"
-                        + "Alerts your contacts after wrong PIN attempts, and stops a thief uninstalling Pursuit Guard.");
+                        "ভুল PIN দিলে Alert পাঠায়, চোর App-টি মুছতে পারে না, আর SMS-এ LOCK পাঠালে Screen Lock হয়ে যায়।\n"
+                        + "Alerts your contacts after wrong PIN attempts, stops a thief uninstalling Pursuit Guard, "
+                        + "and locks the screen when you send LOCK by SMS.");
     }
 
     static Intent batteryIntent(Context c) {

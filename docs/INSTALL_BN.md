@@ -76,6 +76,7 @@ Send an SMS to your number from any phone (say your code is `Shapla4821`):
 |---|---|
 | `Shapla4821 LOST` | হারানো মোড: জোরে বাজবে, স্ক্রিনে আপনার নম্বর, চোরের ছবি SMS-এ / Lost mode: loud alarm, your number on screen, thief's photo by SMS |
 | `Shapla4821 LOCATE` | লোকেশন পাঠাবে / Sends the location |
+| `Shapla4821 LOCK` | সাথে সাথে Screen Lock / Locks the screen at once |
 | `Shapla4821 RING` | ১ মিনিট জোরে বাজবে / Rings loudly for 1 minute |
 | `Shapla4821 TRACK 10` | প্রতি ১০ মিনিটে লোকেশন / Location every 10 minutes |
 | `Shapla4821 FOUND` | সব বন্ধ / Turns everything off |

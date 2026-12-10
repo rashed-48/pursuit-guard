@@ -10,7 +10,7 @@ import java.util.Locale;
 final class Commands {
     private Commands() {}
 
-    static final String HELP = "Commands: LOCATE, RING, TRACK [minutes], STOP, LOST, FOUND, REPORT, STATUS. "
+    static final String HELP = "Commands: LOCATE, LOCK, RING, TRACK [minutes], STOP, LOST, FOUND, REPORT, STATUS. "
             + "By SMS: '<code> LOCATE'. In Telegram: /locate";
 
     /**
@@ -45,11 +45,17 @@ final class Commands {
                 TrackAlarmReceiver.start(c, from, sub, 12, min, true, tg);
                 return "Tracking every " + min + " min (12 reports).";
             }
+            case "LOCK":
+                Prefs.markSuspicious(c);
+                return LostMode.lockScreen(c, "LOCK command")
+                        ? "Screen locked. Only your PIN/fingerprint opens it now."
+                        : "Couldn't lock: on the phone, open Pursuit Guard and tap Fix. You can also lock it at android.com/lock";
             case "STOP":
                 TrackAlarmReceiver.stop(c);
                 return "Tracking stopped.";
             case "LOST":
                 LostMode.enter(c, from, sub);
+                LostMode.lockScreen(c, "lost mode");     // a thief using it unlocked is back to the PIN
                 locationOnNow(c);
                 locate(c, from, sub, tg);
                 TrackAlarmReceiver.start(c, from, sub, 8, 15, false, tg);

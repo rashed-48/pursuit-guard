@@ -101,7 +101,10 @@ public class MainActivity extends Activity {
                     L.t(c, "চালু করুন", "Turn on"), open(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))));
         }
         if (!Arming.admin(c)) {
-            list.add(new Issue(L.t(c, "ভুল PIN দিলে ছবি তোলা বন্ধ আছে", "Wrong-PIN photos are turned off"), fix, open(Arming.adminIntent(c))));
+            // Active from an older version: only the new screen-lock permission is missing.
+            list.add(new Issue(Arming.adminActive(c)
+                    ? L.t(c, "SMS দিয়ে Screen Lock করার Permission দিন", "Allow locking the screen by SMS (LOCK)")
+                    : L.t(c, "ভুল PIN দিলে ছবি তোলা বন্ধ আছে", "Wrong-PIN photos are turned off"), fix, open(Arming.adminIntent(c))));
         }
         if (!Arming.battery(c)) {
             list.add(new Issue(L.t(c, "ফোন App-টিকে ঘুম পাড়িয়ে দিতে পারে", "The phone may put the app to sleep"), fix, open(Arming.batteryIntent(c))));
